@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Design tokens — Design §1 */
+  --color-bg: #040b0a;
+  --color-bg-preload: #132c2f;
+  --color-surface: #0a1614;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-brand-teal: #3db9ac;
+  --color-brand-green: #41df97;
+  --color-tube-teal: #1f8291;
+  --color-tube-green: #52eb9c;
+  --color-brand-mint: #b8ffe4;
+  --color-text: #f2f7f5;
+  --color-text-muted: #9db3ad;
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+}
+
+html {
+  background-color: var(--color-bg);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+body.lenis-stopped,
+body.intro-lock {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--color-brand-green);
+  outline-offset: 2px;
+}

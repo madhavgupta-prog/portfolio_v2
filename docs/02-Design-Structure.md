@@ -1,0 +1,81 @@
+# Design Structure v3 — MG Portfolio
+
+[C] = from your files · [A] = my suggestion
+
+## 1. Tokens
+| Token | Value |
+|---|---|
+| `--bg` | `#040B0A` [A] |
+| `--bg-preload` | `#132C2F` [C] |
+| `--surface` | `#0A1614` [A] |
+| `--line` | `rgba(255,255,255,.08)` |
+| `--brand-teal` / `--brand-green` | `#3DB9AC` / `#41DF97` [C, logo PNG] |
+| 3D tube gradient | `#1F8291` → `#52EB9C` [C, prototype] |
+| `--brand-mint` (flash/head) | `#B8FFE4` [C] |
+| `--text` / `--text-muted` | `#F2F7F5` / `#9DB3AD` [A] |
+Fonts [A]: Sora (display), Inter (body), JetBrains Mono (labels/tags). Pill buttons, 16–20px card radius, green low-alpha glows.
+
+## 2. Preloader (Three.js, from your prototype)
+Phases (your timings [C]):
+| Time | Action |
+|---|---|
+| 0–2.4 s | One continuous tube trace: **0–46% M**, **46–62% tip glides back to centre junction**, **62–100% G**; glowing white-mint head + point light; camera sweeps (3.1,-1.7,3.8) → (0,0,5.2) |
+| 2.4–3.5 s | Glow pulse: bloom 0.25 → peak ≈1.2 → settles, emissive rises then eases |
+| 3.5–4.7 s | **Open**: logo group scales down and travels to the navbar logo slot, loader bg fades/curtain parts, hero staggers in |
+Hero stagger: name chars mask-rise → avatar rise+fade (green glow pulse) → role lines → CTAs → social rail → nav items.
+Rules: once per session, Esc/click to skip, Lenis stopped while running, waits for fonts + avatar decode before Open, reduced-motion/no-WebGL → 0.4 s fade (CSS ghost logo).
+
+## 3. Hero & avatar
+Layers: dark gradient + green glow → giant name → **avatar cut-out (transparent WebP)** → roles/CTAs/social rail. Avatar: 4:5, head-to-chest bleeding off bottom, ≥2000 px tall, <200 KB.
+
+
+**Hero motion** (beyond the intro stagger):
+- *Ambient:* soft teal/green glow blobs behind the avatar drift slowly (14–20 s loops, `sine.inOut`, transform only); glow behind the avatar gently breathes (opacity .6→.9, ~5 s).
+- *Scroll depth:* over the first viewport, giant name, avatar and role lines move at slightly different rates (scrubbed `y`), so the avatar appears to separate from the text.
+- *Hover:* CTAs swap fill (gradient ↔ outline/white) in .3 s; social-rail icons nudge +4px and brighten; navbar active pill slides between items.
+- No mouse-follow/parallax effects. Everything is transform/opacity, paused when the hero is off-screen; reduced-motion = static.
+
+## 4. Journey — stair timeline with scroll trace (10 nodes, see 04-Content)
+- **Path:** one SVG path with rounded corners (same rounded-corner feel as the logo). Node *i* sits on the **left edge** (even) or **right edge** (odd). Between nodes the line drops half the gap, **steps across** to the opposite edge, drops again — a staircase/snake.
+- **Draw:** `ScrollTrigger` scrub (start `top 70%`, end `bottom 60%`, scrub .6) drives `DrawSVG` 0→100%. A faint ghost path (8%) shows the full route.
+- **Head:** glowing mint dot at the drawn tip (`getPointAtLength`), soft blur glow, gradient stroke teal→green.
+- **Nodes:** ring + dot; when the tip passes a node's length-fraction → ring scales 1→1.25→1, glow pulse, card reveals (`y 30→0`, opacity, clip-path).
+- **Card:** period (mono label), title, 2–3 line summary, tag pills, **"Know more →" button** (rendered, `aria-disabled`, no action, "coming soon" tooltip).
+- **Mobile:** line on the left, nodes stacked, cards on the right, same draw.
+- Path is rebuilt from measured node positions on resize (`ResizeObserver` → `ScrollTrigger.refresh`).
+- Reduced motion: full path shown static, cards visible.
+
+## 5. Projects — Option A: deck → spread
+**Desktop (≥769px, motion allowed):**
+1. Section enters → heading + tabs fade in (tabs inactive).
+2. Cards sit as a **stacked deck** at centre (small offset/rotation per card via CSS vars, top card shows its cover/name).
+3. Section **pins**; scroll (≈120vh) scrubs a **Flip** from deck → grid (`absolute:true`, `scale:true`, stagger ≈ .6s total, `power3.inOut`). Scrolling back re-stacks.
+4. At spread = 100% the pin releases and tabs become active.
+5. **Filtering** (All · Core/IoT · Technical · Analytical) = Flip again: staying cards glide, others fade/scale out. Sliding gradient pill under the active tab.
+6. Hover: cover scale 1.06 + gradient border sweep + "View →" chip (no cursor-following effects).
+**Card:** cover (name-only placeholder), category badge, title, one-liner, chips (Role · Status · Outcome), stack tags, **button: GitHub if repo exists, else Know more (inert)**.
+**Mobile (simple, to be refined):** no pin/deck; vertical list of cards with batch reveal; horizontally scrollable tab pills; filter = plain fade. Reduced-motion: static grid.
+Detail route `/projects/:slug` later.
+
+## 5b. Certificates — infinite slider
+- **Row of cards** (image placeholder + number) looping infinitely (GSAP seamless horizontal loop, clones fill the width). Active card = nearest the centre: scale 1, full opacity; neighbours scale ~.85, opacity ~.5, slight depth/rotate.
+- **Caption below** (type badge · title · issuer · date): on active change, old text slides up/fades out, new slides in (≈.5s, `power3.out`). `aria-live="polite"`.
+- Controls: autoplay every ~3s (`power2.inOut`, .8s), drag with inertia, arrow buttons, ←/→ keys; pauses on hover/focus, off-screen and hidden tab. Progress dots optional.
+- Mobile/reduced-motion: native swipe with scroll-snap; caption updates via IntersectionObserver.
+
+## 6. Other sections
+- **About:** scroll-scrubbed word highlight, skills/tools row.
+- **Get in Touch + Footer:** two-column heading/details | form card; footer with nav, socials, visits/Like, large outline wordmark.
+- **Music toggle:** floating bottom-left, animated bars when playing, muted by default.
+- **Scroll-to-top:** bottom-right.
+
+## 7. Components
+Layout: `Navbar`, `Footer`, `ScrollToTop`, `AudioToggle`, `SmoothScrollProvider`
+Preloader: `Preloader`, `LogoScene` (Three), `PreloaderFallback`
+UI: `Button`, `Pill`, `SectionHeading`, `CategoryTabs`, `StatCounter`
+Sections: `Hero`, `About`, `Journey` (`JourneyTrace`, `JourneyNode`, `JourneyCard`), `Projects` (`DeckSpread`, `CategoryTabs`, `ProjectGrid`, `ProjectCard`), `Certificates` (`CertSlider`, `CertCard`, `CertCaption`), `Contact`
+Pages: `ProjectDetail`
+Dropped: Services, cursor lens/custom cursor, shatter divider, browser mockup, marquee (optional later).
+
+## 8. Avatar prompt
+In chat reply (previous message).
