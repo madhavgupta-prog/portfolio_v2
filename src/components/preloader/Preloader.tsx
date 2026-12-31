@@ -3,7 +3,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useIntro } from '../../context/IntroContext'
 import { hasWebGL } from '../../lib/webgl'
-import { INTRO_SEEN_KEY, markIntroSeen, shouldForceReplay } from '../../lib/intro'
+import { INTRO_SEEN_KEY, introReplayMode, markIntroSeen } from '../../lib/intro'
+import { introDebug } from '../../lib/debug'
 import { PreloaderFallback } from './PreloaderFallback'
 import { runOpenSequence } from './openSequence'
 import type { LogoScene } from './logoScene'
@@ -12,6 +13,7 @@ const CHUNK_TIMEOUT_MS = 2500
 const OPEN_DURATION_MS = 1200
 
 function hasSeenIntro(): boolean {
+  if (introReplayMode() === 'force') return false
   try {
     return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
   } catch {
@@ -51,12 +53,25 @@ export function Preloader() {
   const [showFallback, setShowFallback] = useState(false)
   const [mounted] = useState(
     // Render the WebGL intro only if it can actually run (TRD §4.8).
-    () =>
-      !(
-        (hasSeenIntro() && !shouldForceReplay()) ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        !hasWebGL()
-      ),
+    () => {
+      const reasons: string[] = []
+      if (hasSeenIntro()) reasons.push('seen this session')
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        reasons.push('prefers-reduced-motion')
+      }
+      if (!hasWebGL()) reasons.push('no WebGL')
+      const mode = introReplayMode()
+      if (mode === 'replay') reasons.push('replay: session flag cleared (?intro=1)')
+      if (mode === 'force') {
+        reasons.push('forced (?intro=force — ignoring seen/reduced-motion)')
+      }
+      const eligible = reasons.length === 0 || mode === 'force'
+      introDebug(
+        eligible ? 'preloader will run' : 'preloader skipped',
+        reasons.length ? reasons.join(', ') : '(no skip reasons)',
+      )
+      return eligible
+    },
   )
 
   // Skipped modes: mark seen once so later visits skip too.
@@ -86,31 +101,38 @@ export function Preloader() {
     }, CHUNK_TIMEOUT_MS)
 
     const handOffToNavbar = (scene: LogoScene) => {
-      // TRD §4.6: tween the logo group toward the navbar logo's screen rect.
+      // TRD §4.6: tween the logo group from the trace-end pose to the navbar
+      // logo's on-screen rect, using true unprojection onto the logo plane
+      // (z = 0 in the group's local space, camera now face-on at (0,0,5.2)).
       const logoImg = document.querySelector<HTMLImageElement>('header img[alt="MG logo"]')
       if (!logoImg) return null
       const rect = logoImg.getBoundingClientRect()
       const cx = rect.left + rect.width / 2
       const cy = rect.top + rect.height / 2
-      const ndcX = (cx / window.innerWidth) * 2 - 1
-      const ndcY = -(cy / window.innerHeight) * 2 + 1
-      // Approximate world-space handoff: move/scale the group toward the
-      // navbar logo slot while the loader bg fades. TODO(Phase 3): true
-      // unprojection so the hero stagger can chain off the same landing spot.
       const group = scene.getLogoGroup()
-      const targetScale = rect.width / (window.innerWidth * 0.35)
+
+      // Unproject the rect centre and a width probe onto the plane z=0.
+      const targetCenter = scene.screenToWorldOnPlane(cx, cy)
+      const edge = scene.screenToWorldOnPlane(cx + rect.width / 2, cy)
+      const halfWidthWorld = Math.abs(edge.x - targetCenter.x)
+
+      // The logo group spans ≈3 world units wide (x ∈ [-1.5, 0.8]); scale so
+      // its full width matches the navbar rect, and centre it on the rect.
+      const LOGO_WORLD_WIDTH = 3.0
+      const s = (halfWidthWorld * 2) / LOGO_WORLD_WIDTH
       return {
         play: () => {
           gsap.to(group.position, {
-            x: ndcX * 1.75,
-            y: ndcY * 1.1,
+            x: targetCenter.x,
+            y: targetCenter.y,
+            z: 0,
             duration: OPEN_DURATION_MS / 1000,
             ease: 'power3.inOut',
           })
           gsap.to(group.scale, {
-            x: targetScale,
-            y: targetScale,
-            z: targetScale,
+            x: s,
+            y: s,
+            z: s,
             duration: OPEN_DURATION_MS / 1000,
             ease: 'power3.inOut',
           })
@@ -122,24 +144,28 @@ export function Preloader() {
       markIntroSeen()
       const scene = sceneRef.current
 
+      // Wait for fonts + hero images so nothing pops in underneath, then open:
+      // bg fades, logo flies to the navbar slot, hero staggers in.
+      await whenAssetsReady()
+      if (cancelled) return
+
       if (scene) {
         const target = handOffToNavbar(scene)
         target?.play()
       }
+      const canvas = scene?.canvas ?? null
+      const openDone = new Promise<void>((resolve) => {
+        if (!containerRef.current) return resolve()
+        cleanupOpen = runOpenSequence(containerRef.current, canvas, resolve)
+      })
 
-      // Open waits for fonts + hero images so nothing pops in underneath.
-      await Promise.all([
-        whenAssetsReady(),
-        new Promise<void>((resolve) => {
-          if (!containerRef.current) return resolve()
-          cleanupOpen = runOpenSequence(containerRef.current, resolve)
-        }),
-      ])
-
-      scene?.dispose()
-      sceneRef.current = null
+      // The hero stagger chains onto the open phase start (Design §2):
+      // release the scroll lock immediately. NOTE: finish() must wait until
+      // the flight ends — the context 'done' phase unmounts the WebGL canvas.
       document.body.classList.remove('intro-lock')
       lenis?.start()
+
+      await openDone
       finish()
       // Layout settled under the overlay — recalc every trigger.
       ScrollTrigger.refresh()

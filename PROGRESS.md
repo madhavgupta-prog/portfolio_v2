@@ -10,7 +10,7 @@
 | 1. Scaffold, tokens, Lenis+ScrollTrigger, shells, route skeleton | ✅ done (commit `efb65f4`, `4168f7c`) | Vite + React 19 + TS 5.9 strict + Tailwind v4 CSS-first + GSAP/@gsap/react + Lenis. `public/logo.svg` + `favicon.svg` from prototype M/G geometry. |
 | Hero wordmark | ✅ done (commit `3a53a60`) | `<h1>` name replaced by `/madhav-wordmark.png` (PNG added by owner) with text fallback if missing. |
 | 2. Preloader + intro orchestration | ✅ done (this commit) | See "Phase 2 notes" below. |
-| 3. Hero + avatar | ✅ done (this commit) | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full 1.3 s after intro / 0.6 s short if skipped/seen), ambient drifting blobs + breathing avatar glow (paused off-screen), scrubbed scroll-depth parallax, h1 = sr-only "Madhav Gupta" + decorative wordmark, avatar.webp (real cut-out present, 498 KB — over the <200 KB spec, see known issues). |
+| 3. Hero + avatar | ✅ done + fix-pass | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full after intro / 0.6 s short if skipped/seen), ambient blobs + breathing glow (paused off-screen), scrubbed scroll depth, icon social rail with hover labels, navbar sliding active pill, avatar bottom-anchored with soft fade mask, role lines flanking mid-body. |
 | 4. About | ⬜ | |
 | 5. Journey trace (10 nodes) | ⬜ | |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ⬜ | |
@@ -65,12 +65,16 @@ Also: close the tab or clear sessionStorage to replay.
 
 ## Known issues / TODOs
 
-- **Logo→navbar handoff is an approximation (NDC-scaled position/scale), not a
-  true unprojection. Owner asked to fix it properly at the start of Phase 4**
-  using the real navbar logo rect, because the hero stagger chains onto it.
+- **FIXED in the fix-pass:** the logo→navbar handoff is now a true unprojection
+  onto the logo plane (`logoScene.screenToWorldOnPlane`), the open phase keeps
+  the canvas opaque while the logo flies (bg fades first), `finish()` fires only
+  after the flight so the canvas isn't unmounted mid-tween, and the root cause
+  of the "flat bar" was `CAM_END = Vector3(0, 5.2)` (Z defaulted to 0 → camera
+  looked straight down); now `(0, 0, 5.2)` face-on.
 - `public/avatar.webp` is the owner's real cut-out but is 498 KB — over the
   <200 KB spec (Design §3). Needs recompression (≥2000 px tall, alpha WebP).
-- Navbar active pill slide (hover between items) is a hover-polish item still
-  open from Phase 3 (scrollspy highlight exists; pill animation not yet built).
 - `public/audio/` is empty; music toggle shows "Track coming soon".
+- Dev-only diagnostics: `[intro]` console logs (skip reasons) and `?intro=force`
+  (ignores seen flag + reduced-motion). `?intro=1` clears the session flag.
+  All compile out of production builds.
 - `public/audio/` is empty; music toggle shows "Track coming soon".

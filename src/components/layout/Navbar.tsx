@@ -14,13 +14,15 @@ const NAV_ITEMS = [
   { href: '#contact', label: 'Contact' },
 ] as const
 
-/** Sticky navbar shell with scrollspy highlighting (active pill in later phase). */
+/** Sticky navbar shell with scrollspy + sliding active pill (Design §3 hover). */
 export function Navbar() {
   const [active, setActive] = useState<string>('home')
   const [open, setOpen] = useState(false)
   const { phase } = useIntro()
   const reducedMotion = useReducedMotion()
   const rootRef = useRef<HTMLElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
 
   // Nav items join the hero's intro stagger (Design §2), from outside the hero.
   useGSAP(
@@ -45,6 +47,47 @@ export function Navbar() {
     { scope: rootRef, dependencies: [phase, reducedMotion] },
   )
 
+  // Sliding active pill: one absolutely-positioned span GSAP moves between
+  // the active link's rect (scrollspy changes and hover both drive it).
+  useGSAP(
+    () => {
+      const pill = pillRef.current
+      const list = listRef.current
+      if (!pill || !list) return
+      const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'))
+      const move = (el: HTMLAnchorElement | undefined, instant = false) => {
+        if (!el) {
+          gsap.to(pill, { opacity: 0, duration: instant ? 0 : 0.2 })
+          return
+        }
+        const lr = list.getBoundingClientRect()
+        const r = el.getBoundingClientRect()
+        gsap.to(pill, {
+          opacity: 1,
+          x: r.left - lr.left,
+          y: r.top - lr.top,
+          width: r.width,
+          height: r.height,
+          duration: instant ? 0 : 0.35,
+          ease: 'power3.out',
+        })
+      }
+      const activeEl = links.find((l) => l.dataset.navLink === active)
+      move(activeEl, true)
+      const onHover = (e: Event) => move(e.currentTarget as HTMLAnchorElement)
+      const onLeave = () => move(activeEl)
+      links.forEach((l) => {
+        l.addEventListener('mouseenter', onHover)
+      })
+      list.addEventListener('mouseleave', onLeave)
+      return () => {
+        links.forEach((l) => l.removeEventListener('mouseenter', onHover))
+        list.removeEventListener('mouseleave', onLeave)
+      }
+    },
+    { scope: rootRef, dependencies: [active] },
+  )
+
   useEffect(() => {
     const sections = NAV_ITEMS.map((i) => document.getElementById(i.href.slice(1)))
     const observer = new IntersectionObserver(
@@ -66,15 +109,22 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-1">
+          <ul ref={listRef} className="relative flex items-center gap-1">
+            {/* sliding active pill (behind the links) */}
+            <span
+              ref={pillRef}
+              aria-hidden
+              className="pointer-events-none absolute left-0 top-0 rounded-pill bg-surface opacity-0 will-change-transform"
+            />
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
                   aria-current={active === item.href.slice(1) ? 'true' : undefined}
+                  data-nav-link={item.href.slice(1)}
                   data-hero-el="nav-item"
-                  className={`rounded-pill px-3 py-1.5 font-body text-sm transition-colors ${active === item.href.slice(1)
-                      ? 'bg-surface text-brand-green'
+                  className={`relative z-10 rounded-pill px-3 py-1.5 font-body text-sm transition-colors ${active === item.href.slice(1)
+                      ? 'text-brand-green'
                       : 'text-text-muted hover:text-text'
                     }`}
                 >

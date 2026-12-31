@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { introWillPlay, shouldForceReplay } from '../lib/intro'
+import { introWillPlay, introReplayMode } from '../lib/intro'
 
 export type IntroPhase = 'trace' | 'open' | 'done'
 
@@ -18,7 +18,7 @@ const IntroContext = createContext<IntroState | null>(null)
 export function IntroProvider({ children }: { children: ReactNode }) {
   // Evaluated once: if the intro can't/won't run, we start at 'done' so the
   // hero plays its short 0.6 s stagger instead of waiting forever.
-  const [willPlay] = useState(() => shouldForceReplay() || introWillPlay())
+  const [willPlay] = useState(() => introReplayMode() !== 'none' || introWillPlay())
   const [phase, setPhase] = useState<IntroPhase>(() => (willPlay ? 'trace' : 'done'))
 
   return (

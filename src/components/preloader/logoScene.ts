@@ -19,7 +19,7 @@ const RADIAL_SEGS = 20
 const TOP_COLOR = new THREE.Color(0x1f8291)
 const BOTTOM_COLOR = new THREE.Color(0x52eb9c)
 const CAM_START = new THREE.Vector3(3.1, -1.7, 3.8)
-const CAM_END = new THREE.Vector3(0.0, 5.2)
+const CAM_END = new THREE.Vector3(0.0, 0.0, 5.2) // face-on; (0,5.2) bug → looking straight down
 
 const easeInOutCubic = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
@@ -86,11 +86,17 @@ interface TubePart {
 export interface LogoScene {
   /** Promise resolving when first frame has rendered. */
   ready: Promise<void>
+  /** The WebGL canvas element (kept opaque during the open flight). */
+  canvas: HTMLCanvasElement
   /** Runs trace + glow pulse (≈3.5 s). Resolves when the pulse settles. */
   playTrace(): Promise<void>
   /** Freeze the trace at the current frame and resolve playTrace() early (skip). */
   interrupt(): void
   getLogoGroup(): THREE.Group
+  /** Camera, for true unprojection during the open handoff. */
+  getCamera(): THREE.PerspectiveCamera
+  /** Unproject a client-space point onto the logo plane (z=0 world). */
+  screenToWorldOnPlane(clientX: number, clientY: number): { x: number; y: number }
   dispose(): void
 }
 
@@ -323,6 +329,7 @@ export function createLogoScene(container: HTMLElement): LogoScene {
 
   return {
     ready,
+    canvas: renderer.domElement,
 
     playTrace(): Promise<void> {
       if (disposed) return Promise.resolve()
@@ -357,6 +364,20 @@ export function createLogoScene(container: HTMLElement): LogoScene {
     },
 
     getLogoGroup: () => logoGroup,
+
+    getCamera: () => camera,
+
+    screenToWorldOnPlane(clientX: number, clientY: number): { x: number; y: number } {
+      const v = new THREE.Vector3(
+        (clientX / container.clientWidth) * 2 - 1,
+        -(clientY / container.clientHeight) * 2 + 1,
+        0.5,
+      ).unproject(camera)
+      const dir = v.sub(camera.position).normalize()
+      const t = -camera.position.z / dir.z
+      const p = camera.position.clone().add(dir.multiplyScalar(t))
+      return { x: p.x, y: p.y }
+    },
 
     dispose(): void {
       if (disposed) return
