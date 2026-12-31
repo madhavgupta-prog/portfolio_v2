@@ -154,7 +154,9 @@ export function createLogoScene(container: HTMLElement): LogoScene {
   )
   const pathG = buildRoundedPath(
     [
-      new THREE.Vector3(0.0, 0.45, 0),
+      // Starts exactly on the M's V centre line, nudged 0.02 below the vertex
+      // so the G's tube overlaps the M's rounded corner — no gap, no flat end.
+      new THREE.Vector3(0.0, 0.43, 0),
       new THREE.Vector3(0.74, -0.02, 0),
       new THREE.Vector3(0.74, -0.28, 0),
       new THREE.Vector3(-0.55, -0.28, 0),
@@ -214,6 +216,9 @@ export function createLogoScene(container: HTMLElement): LogoScene {
   const capMStart = createRestCap(pathM.getPointAt(0))
   const capMEnd = createRestCap(pathM.getPointAt(1))
   const capGEnd = createRestCap(pathG.getPointAt(1))
+  // Joint sphere where the G flows out of the M's V vertex: hides the G's
+  // open tube end and the shading discontinuity at the junction (TASK 0).
+  const capGJoint = createRestCap(pathG.getPointAt(0))
   emissiveTargets.push(partM.material, partG.material)
 
   const tipCap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: 0xb8ffe4 }))
@@ -247,7 +252,7 @@ export function createLogoScene(container: HTMLElement): LogoScene {
     partM.geometry.setDrawRange(0, 0)
     partG.geometry.setDrawRange(0, 0)
     for (const m of emissiveTargets) m.emissiveIntensity = 0.08
-    capMStart.visible = capMEnd.visible = capGEnd.visible = false
+    capMStart.visible = capMEnd.visible = capGEnd.visible = capGJoint.visible = false
     tipCap.visible = false
     bloomPass.strength = 0.25
     tracerLight.intensity = 0
@@ -273,6 +278,7 @@ export function createLogoScene(container: HTMLElement): LogoScene {
 
     capMStart.visible = tM > 0.005
     capMEnd.visible = tM >= 1
+    capGJoint.visible = tG > 0.005 // G junction: show from the first G segment
 
     if (raw > 0.002 && raw < 1) {
       tipCap.visible = true
@@ -301,8 +307,9 @@ export function createLogoScene(container: HTMLElement): LogoScene {
       const glowT = Math.min((elapsed - TRACE_DURATION) / GLOW_DURATION, 1)
       const pulse = Math.sin(glowT * Math.PI)
       const settled = easeOutQuart(glowT)
-      bloomPass.strength = 0.25 + pulse * 0.95 + settled * 0.25
-      const emissiveVal = 0.08 + pulse * 0.65 + settled * 0.16
+      // Peak bloom ≈ 1.2, matching the prototype's pulse (not blown out).
+      bloomPass.strength = 0.25 + pulse * 0.75 + settled * 0.2
+      const emissiveVal = 0.08 + pulse * 0.55 + settled * 0.12
       for (const m of emissiveTargets) m.emissiveIntensity = emissiveVal
     }
 
