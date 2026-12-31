@@ -11,13 +11,23 @@
 | Hero wordmark | ✅ done (commit `3a53a60`) | `<h1>` name replaced by `/madhav-wordmark.png` (PNG added by owner) with text fallback if missing. |
 | 2. Preloader + intro orchestration | ✅ done (this commit) | See "Phase 2 notes" below. |
 | 3. Hero + avatar | ✅ done + fix-pass | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full after intro / 0.6 s short if skipped/seen), ambient blobs + breathing glow (paused off-screen), scrubbed scroll depth, icon social rail with hover labels, navbar sliding active pill, avatar bottom-anchored with soft fade mask, role lines flanking mid-body. |
-| 4. About | ⬜ | |
+| 4. About | ✅ done (this commit) | Scrub-highlight paragraph (word-by-word, gradient highlights, sr-only full text), stat chips with 250+ count-up, 8 skill groups as batched-reveal chips, "Beyond code" strip. |
 | 5. Journey trace (10 nodes) | ⬜ | |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ⬜ | |
 | 7. Certificates slider | ⬜ | |
 | 8. Contact + backend | ⬜ | |
 | 9. Footer counters + music | ⬜ | |
 | 10. Perf/a11y pass | ⬜ | |
+
+## Phase 4 notes
+- `src/components/sections/About/About.tsx` — Content §2 paragraph verbatim
+  (bold runs = gradient highlight words), word spans with ScrollTrigger scrub;
+  stats (250+ count-up on enter); skills from Content §3 as 8 grouped chip
+  rows (ScrollTrigger.batch reveal); "Beyond code" pill strip. Reduced motion =
+  full-brightness text, no scrub, no hidden chips. No phone/CGPA/LTE anywhere.
+- `scripts/recompress-avatar.mjs` + sharp (devDependency) — avatar.webp is now
+  **111 KB** (was 498 KB), same 895×1120 px and alpha; original archived at
+  `design-src/avatar-original.webp` (not in public/).
 
 ## Phase 2 notes (what exists, where)
 

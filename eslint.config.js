@@ -5,6 +5,11 @@ import globals from 'globals'
 
 export default tseslint.config(
   { ignores: ['dist', 'node_modules'] },
+  {
+    // Node scripts (asset tooling) — console/process are defined there.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

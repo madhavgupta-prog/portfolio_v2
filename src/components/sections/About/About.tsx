@@ -169,9 +169,9 @@ export function About() {
                 }
               >
                 {w}
-              </span>{ ' '}
+              </span>
+            ),
           ),
-        ),
         )}
       </p>
 
