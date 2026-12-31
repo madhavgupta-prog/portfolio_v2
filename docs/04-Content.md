@@ -9,36 +9,32 @@ Sources: 3 resumes, GitHub README, LinkedIn profile PDF + 3 posts + 1 repost, Jo
 - **Phone: not shown anywhere on the site.** CGPA: not shown. Location: Punjab, India.
 - Resume button: one PDF TBD.
 
-## 2. About [draft; **bold** = scrub-highlighted]
-> Hi, I'm **Madhav**, an **Instrumentation & Control Engineering** student at NIT Jalandhar, growing from a **full-stack developer** into an **AI engineer**. I like **combining creativity with logic**, and building where **hardware, software and data** meet — from a BLE sensor pipeline at IIT Ropar and a breathing-detection radar to retail analytics on 1M+ rows. Right now I'm going deep on LLMs, RAG, agents, LangGraph and MCP.
+## 2. About [owner-approved fix-pass]
+> Hi, I'm **Madhav**, an **Instrumentation & Control Engineering** student at NIT Jalandhar. **Constantly learning, constantly improving** — I embrace new ideas and turn them into **actionable outcomes**.
 
-Stat chips: **250+ LeetCode** · open to open source · IIT Ropar research intern.
-"Beyond code" strip (optional): Competitive dance · Singing · Photography · Sports · UI/UX trends · Gen AI.
+No stat chips (removed in the fix-pass). Skills below; "Beyond code" strip (optional): Competitive dance · Singing · Photography · Sports · UI/UX trends · Gen AI.
 
 ## 3. Skills (merged)
 - **Languages:** C, C++, Python, JavaScript, TypeScript, HTML, CSS
 - **Frontend:** React, React Router, Axios, GSAP
 - **Backend & DB:** FastAPI, Node.js, Express, REST, JWT, PostgreSQL, MySQL, MongoDB, Supabase
 - **Data & Vision:** Pandas, NumPy, SQL, Power BI, RFM analysis, data cleaning, OpenCV
-- **AI / LLM:** LangChain, LangGraph, RAG, MCP, Ollama
+- **AI / LLM:** RAG, Ollama, Groq, learning more…
 - **Core & Hardware:** Arduino, ESP32, Portenta H7, Nicla Sense ME, CRO, MATLAB/Simulink
 - **Tools:** Git, GitHub Actions, Docker, Postman, VS Code, Vercel, Figma, Excel
 - **CS fundamentals:** DSA, OOP, DBMS, OS, CN
 
-## 4. Journey (10 nodes; each has inert "Know more →")
-| # | Period | Title | Summary [draft] |
+## 4. Journey [owner-approved fix-pass: 7 nodes; each has inert "Know more →"]
+| # | Period | Title | Summary (≈2 lines desktop) |
 |---|---|---|---|
-| 1 | Till 2022 | Secondary Education | Shivalik Public School, Patiala; class 10 (CBSE) with a strong foundation in core subjects. |
-| 2 | 2023–2024 | Senior Secondary & JEE | PCM at Gems Public School, Patiala (CBSE) — 86% in 12th. Class 11–12 coaching at Lakshya Institute; JEE Mains 97 percentile (rank ≈ 47000), just short of Advanced. |
+| 1 | Till 2022 | Secondary Education | Shivalik Public School, Patiala; class 10 (CBSE), strong core-subject base. |
+| 2 | 2023–2024 | Senior Secondary & JEE | PCM at Gems Public School, Patiala — 86% in 12th; Lakshya coaching; JEE Mains 97 percentile. |
 | 3 | Aug 2024 | NIT Jalandhar | Started B.Tech in Instrumentation & Control (2024–2028); now in 3rd year. |
-| 4 | Dec 2024 | Dance Club | Joined the Inter-Collegiate Performing Arts club; represents the institute in inter-collegiate competitions. |
-| 5 | Jul 2025 | Frontend Design'thon & first portfolio | Competed in LetsUpgrade's Frontend Design'thon and shipped my first portfolio in HTML, CSS and JS with a live theme switcher, deployed on Vercel. |
+| 4 | Dec 2024 | Dance Club | Joined the Inter-Collegiate Performing Arts club; represents the institute in competitions. |
+| 5 | Jul 2025 | Frontend Design'thon | Competed in LetsUpgrade's Frontend Design'thon and built the first deployed website of my career. |
 | 6 | Jul–Sep 2025 | Student Ambassador | LetsUpgrade (with ITM & GDG Mumbai): promoted upskilling workshops to 200+ students. |
-| 7 | Mar 2026 | PV Array Optimisation | Team project in MATLAB/Simulink: four PV topologies under shading, and a MOSFET-based replacement for blocking diodes (159.9 W vs 158.5 W). |
-| 8 | Jun–Jul 2026 | Research Intern, IIT Ropar | Dept. of Electrical Engineering: BLE + IoT cloud environmental monitoring; first-data latency cut from 2 min to under 10 s. |
-| 9 | Jul 2026 | FairShare | Started the trip-expense tracker with a graph-based settle-up algorithm. |
-| 10 | Now | AI Engineer Journey | Learning LLMs, RAG, agents, LangGraph and MCP with local models via Ollama. |
-Class 11 is not shown separately (only the Lakshya coaching mention). Supervisor names are not shown.
+| 7 | Jun–Jul 2026 | Research Intern, IIT Ropar | BLE + IoT cloud environmental monitoring; first-data latency cut from 2 min to under 10 s. |
+Removed in the fix-pass: PV Array Optimisation, FairShare, AI Engineer Journey nodes — **no project boxes or project start dates in Journey**. Class 11 not shown separately (only Lakshya coaching). Supervisor names are not shown.
 
 ## 5. Projects — 8 featured + 2 "Also built"
 **Button rule:** GitHub exists → "GitHub"; else → "Know more" (inert). Covers = name-only placeholders until images arrive. **No LTE module name anywhere.**

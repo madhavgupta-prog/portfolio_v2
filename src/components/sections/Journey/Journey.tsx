@@ -4,20 +4,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { JOURNEY_ITEMS } from '../../../data/journey'
-import { SectionHeading } from '../../ui/SectionHeading'
-import { buildStairPath, type StairNode } from './buildStairPath'
-import { JourneyNode } from './JourneyNode'
+import { buildStairPath, buildRailPath, EDGE_INSET, type StairNode } from './buildStairPath'
+import { JourneyCard } from './JourneyCard'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const HEAD_GLOW = 'rgba(184,255,228,0.5)'
+const STRIP_HEAD = 'rgba(184,255,228,0.95)'
+const STRIP_GLOW = 'rgba(65,223,151,0.45)'
 
 /**
- * Journey — stair timeline with a scroll-drawn trace (Design §4, TRD §5).
- * One SVG path zig-zags between alternating left/right edges; the main stroke
- * draws on scroll, a glowing mint head follows the tip, nodes light + cards
- * reveal as the tip passes them. Rebuilds from measured positions on resize
- * and after fonts.ready.
+ * Journey — stair timeline with a scroll-travelling glow strip (owner
+ * fix-pass): one continuous unbroken path BEHIND opaque cards, horizontal
+ * steps inside the card gaps, short stubs connecting to each card's side,
+ * no stationary rings/dots. Strip = short gradient segment oriented along
+ * the path tangent. Cards reveal as the strip passes their vertical centre.
  */
 export function Journey() {
   const reducedMotion = useReducedMotion()
@@ -26,11 +26,9 @@ export function Journey() {
   const svgRef = useRef<SVGSVGElement>(null)
   const ghostRef = useRef<SVGPathElement>(null)
   const mainRef = useRef<SVGPathElement>(null)
-  const headRef = useRef<HTMLDivElement>(null)
+  const stripRef = useRef<HTMLDivElement>(null)
   const [isMobile, setIsMobile] = useState(false)
 
-  // Track the breakpoint for the DOM layout; the path rebuild reacts to it
-  // via the ResizeObserver below.
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
     const apply = () => setIsMobile(mq.matches)
@@ -46,54 +44,63 @@ export function Journey() {
       const svg = svgRef.current
       const main = mainRef.current
       const ghost = ghostRef.current
-      const head = headRef.current
-      if (!root || !rows || !svg || !main || !ghost || !head) return
+      const strip = stripRef.current
+      if (!root || !rows || !svg || !main || !ghost || !strip) return
 
       let resizeObserver: ResizeObserver | null = null
-      let rebuild = () => { }
       let st: ScrollTrigger | null = null
-
-      const nodeEls = Array.from(rows.querySelectorAll<HTMLElement>('[data-node]'))
       const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-card]'))
+      const cardRows = Array.from(root.querySelectorAll<HTMLElement>('[data-node-row]'))
 
-      const setLit = (els: Element[], lit: boolean) => {
-        for (const el of els) el.classList.toggle('is-lit', lit)
-      }
-
-      // Reduced motion / SSR: full path static, everything lit, no head dot.
-      if (reducedMotion) {
-        // measure + draw full path once (static)
-        rebuild = () => {
-          const rowRects = nodeEls.map((el) => {
-            const r = el.getBoundingClientRect()
-            const rootRect = rows.getBoundingClientRect()
-            return { x: r.left - rootRect.left + r.width / 2, y: r.top - rootRect.top + r.height / 2 }
+      const revealCards = (targets: Element[], animate: boolean) => {
+        if (animate) {
+          gsap.to(targets, {
+            y: 0,
+            opacity: 1,
+            clipPath: 'inset(0 0 0% 0)',
+            duration: 0.55,
+            stagger: 0.05,
+            ease: 'power3.out',
+            overwrite: 'auto',
           })
-          const width = rows.getBoundingClientRect().width
-          const d = buildStairPath(rowRects, width)
-          const total = main.getTotalLength()
-          main.style.strokeDasharray = `${total}`
-          main.style.strokeDashoffset = '0'
-          ghost.setAttribute('d', d)
-          main.setAttribute('d', d)
-          head.style.display = 'none'
-          setLit(nodeEls, true)
-          setLit(cards, true)
-        }
-        rebuild()
-        return () => {
-          st?.kill()
-          resizeObserver?.disconnect()
+        } else {
+          gsap.set(targets, { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)' })
         }
       }
 
-      // ---- Motion path ----
+      // Reduced motion / no-JS: full path static, all cards visible, no strip.
+      if (reducedMotion) {
+        const rootRect = rows.getBoundingClientRect()
+        const rowRects = cardRows.map((el) => {
+          const r = el.getBoundingClientRect()
+          return {
+            x: r.left - rootRect.left + r.width / 2,
+            y: r.top - rootRect.top + r.height / 2,
+          } satisfies StairNode
+        })
+        const d = isMobile
+          ? buildRailPath(
+              rowRects.map((p) => ({ x: EDGE_INSET, y: p.y })),
+              rootRect.width,
+              rowRects.map((p) => p.x),
+            )
+          : buildStairPath(rowRects, rootRect.width)
+        svg.setAttribute('viewBox', `0 0 ${rootRect.width} ${rootRect.height}`)
+        ghost.setAttribute('d', d)
+        main.setAttribute('d', d)
+        main.style.strokeDasharray = `${main.getTotalLength()}`
+        main.style.strokeDashoffset = '0'
+        strip.style.display = 'none'
+        return
+      }
+
       let fractions: number[] = []
       let total = 0
+      let revealedCount = 0
 
       const measure = () => {
         const rootRect = rows.getBoundingClientRect()
-        const rowRects = nodeEls.map((el) => {
+        const rowRects = cardRows.map((el) => {
           const r = el.getBoundingClientRect()
           return {
             x: r.left - rootRect.left + r.width / 2,
@@ -101,27 +108,31 @@ export function Journey() {
           } satisfies StairNode
         })
         const width = rootRect.width
-        const height = rootRect.height
-        const d = buildStairPath(rowRects, width)
-        // SVG space = pixel space: viewBox matches the measured box so the
-        // path, getPointAtLength and the head dot all share one coordinate
-        // system (no mapping bugs).
-        svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+        const d = isMobile
+          ? buildRailPath(
+              rowRects.map((p) => ({ x: EDGE_INSET, y: p.y })),
+              width,
+              rowRects.map((p) => p.x),
+            )
+          : buildStairPath(rowRects, width)
+        svg.setAttribute('viewBox', `0 0 ${width} ${rootRect.height}`)
         ghost.setAttribute('d', d)
         main.setAttribute('d', d)
         total = main.getTotalLength()
         main.style.strokeDasharray = `${total}`
         main.style.strokeDashoffset = `${total}`
 
-        // Precompute each node's length fraction (once per layout).
-        fractions = rowRects.map((p) => {
+        // Card-crossing fractions: vertical centre of each card row.
+        fractions = cardRows.map((el) => {
+          const r = el.getBoundingClientRect()
+          const centerY = r.top - rootRect.top + r.height / 2
           let bestLen = 0
           let bestDist = Infinity
-          const steps = 400
+          const steps = 500
           for (let i = 0; i <= steps; i++) {
             const len = (i / steps) * total
             const pt = main.getPointAtLength(len)
-            const dist = (pt.x - p.x) ** 2 + (pt.y - p.y) ** 2
+            const dist = Math.abs(pt.y - centerY) + Math.abs(pt.x - (r.left - rootRect.left + r.width / 2)) * 0.4
             if (dist < bestDist) {
               bestDist = dist
               bestLen = len
@@ -131,48 +142,29 @@ export function Journey() {
         })
       }
 
-      let litCount = 0
-      const onScrub = (self: ScrollTrigger) => {
-        const progress = self.progress
+      const placeStrip = (progress: number) => {
         const len = progress * total
         const pt = main.getPointAtLength(len)
-        // SVG space == pixel space (viewBox matches the measured box).
-        head.style.transform = `translate(${pt.x - 7}px, ${pt.y - 7}px)`
-        // Node crossing check: cheap array compare, no DOM queries.
+        // Tangent from a nearby sample (strip tail trails the head).
+        const back = main.getPointAtLength(Math.max(0, len - 24))
+        const ang = (Math.atan2(pt.y - back.y, pt.x - back.x) * 180) / Math.PI
+        strip.style.transform = `translate(${pt.x - 45}px, ${pt.y - 2}px) rotate(${ang}deg)`
+      }
+
+      const onScrub = (self: ScrollTrigger) => {
+        const progress = self.progress
+        placeStrip(progress)
         let count = 0
         for (const f of fractions) if (f <= progress + 0.002) count++
-        if (count !== litCount) {
-          litCount = count
-          nodeEls.forEach((el, i) => {
-            if (i < count && !el.classList.contains('is-lit')) {
-              setLit([el], true)
-              const ring = el.querySelector('[data-ring]')
-              const dot = el.querySelector('[data-dot]')
-              const card = el.closest('[data-node-row]')?.querySelector('[data-card]')
-              if (ring) {
-                gsap.fromTo(ring, { scale: 1 }, { scale: 1.25, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.inOut' })
-                gsap.fromTo(ring, { boxShadow: `0 0 0px ${HEAD_GLOW}` }, { boxShadow: `0 0 22px ${HEAD_GLOW}`, duration: 0.5, clearProps: 'boxShadow' })
-              }
-              if (dot) gsap.to(dot, { opacity: 1, duration: 0.3 })
-              if (card) {
-                gsap.fromTo(card, { y: 30, opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power3.out' })
-              }
-            }
-          })
+        if (count !== revealedCount) {
+          revealedCount = count
+          revealCards(cards.slice(0, count), true)
         }
       }
 
-      rebuild = () => {
+      const build = () => {
         measure()
-        litCount = 0
-        setLit(nodeEls, false)
-        setLit(cards, false)
-        nodeEls.forEach((el) => {
-          const dot = el.querySelector('[data-dot]')
-          if (dot) gsap.set(dot, { opacity: 0.3 })
-        })
-        // Cards pre-hidden; revealed as the tip passes their node. (With JS
-        // off / reduced motion they are never hidden — DOM order stays readable.)
+        revealedCount = 0
         gsap.set(cards, { y: 30, opacity: 0, clipPath: 'inset(0 0 100% 0)' })
         st?.kill()
         st = ScrollTrigger.create({
@@ -182,52 +174,38 @@ export function Journey() {
           scrub: 0.6,
           onUpdate: onScrub,
           onRefresh: (self) => onScrub(self),
-          // Tip reaches the last node exactly at progress 1, regardless of
-          // where the trigger's end lands in the viewport.
         })
-        // Safety: once the section bottom is above 60% of the viewport, force
-        // the fully-drawn end state (head at node 10, all rings lit).
+        // Deterministic end state: strip rests at the path's end beside the
+        // last card once the section bottom clears the viewport threshold.
         ScrollTrigger.create({
           trigger: rows,
           start: 'bottom 55%',
           end: 'max',
           onEnter: () => {
-            litCount = fractions.length
-            nodeEls.forEach((el) => setLit([el], true))
-            // Reveal any cards the fast scroll skipped past.
-            gsap.to(cards, {
-              y: 0,
-              opacity: 1,
-              clipPath: 'inset(0 0 0% 0)',
-              duration: 0.5,
-              stagger: 0.05,
-              ease: 'power3.out',
-              overwrite: 'auto',
-            })
+            revealedCount = fractions.length
+            revealCards(cards, true)
             main.style.strokeDashoffset = '0'
-            const pt = main.getPointAtLength(total)
-            head.style.transform = `translate(${pt.x - 7}px, ${pt.y - 7}px)`
+            placeStrip(1)
           },
         })
       }
 
-      rebuild()
+      build()
 
-      // Rebuild on resize + after fonts settle (TRD §5).
       resizeObserver = new ResizeObserver(() => {
-        rebuild()
+        build()
         ScrollTrigger.refresh()
       })
       resizeObserver.observe(rows)
       document.fonts?.ready.then(() => {
-        rebuild()
+        build()
         ScrollTrigger.refresh()
       })
 
       return () => {
         st?.kill()
         resizeObserver?.disconnect()
-        gsap.killTweensOf([nodeEls, cards].flat() as gsap.TweenTarget)
+        gsap.killTweensOf(cards as gsap.TweenTarget)
       }
     },
     { scope: rootRef, dependencies: [reducedMotion, isMobile] },
@@ -237,14 +215,19 @@ export function Journey() {
 
   return (
     <section ref={rootRef} id="journey" className="mx-auto max-w-5xl px-4 py-24">
-      <SectionHeading kicker="Journey" title="What I did, and when" />
+      <h2 className="mb-16 max-w-4xl font-display font-bold leading-[1.05] text-[clamp(2.5rem,1.4rem+4.4vw,4.5rem)]">
+        Let's begin the{' '}
+        <span className="bg-[linear-gradient(90deg,#3DB9AC,#41DF97)] bg-clip-text text-transparent">
+          journey
+        </span>
+      </h2>
 
-      <ul ref={rowsRef} className="relative">
-        {/* The SVG trace sits behind the cards; spans the list's full box. */}
+      <ul ref={rowsRef} className="relative flex flex-col gap-y-12 md:gap-y-16">
+        {/* Trace BEHIND the cards: z-0, cards are z-10 with opaque bg. */}
         <svg
           ref={svgRef}
           aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
         >
           <defs>
             <linearGradient id="journey-grad" x1="0" y1="0" x2="0" y2="1">
@@ -252,37 +235,54 @@ export function Journey() {
               <stop offset="1" stopColor="#41DF97" />
             </linearGradient>
           </defs>
-          <path
-            ref={ghostRef}
-            fill="none"
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            ref={mainRef}
-            fill="none"
-            stroke="url(#journey-grad)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
+          <path ref={ghostRef} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path ref={mainRef} fill="none" stroke="url(#journey-grad)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
-        {items.map((item, i) => (
-          <JourneyNode key={item.n} item={item} side={(i % 2 === 0 ? 0 : 1) as 0 | 1} isMobile={isMobile} />
-        ))}
+        {items.map((item, i) => {
+          const side = (i % 2 === 0 ? 0 : 1) as 0 | 1
+          return (
+            <li
+              key={item.n}
+              data-node-row
+              className={
+                isMobile
+                  ? 'relative z-10 grid grid-cols-[44px_1fr] pl-0'
+                  : `relative z-10 grid items-center ${side === 0 ? 'grid-cols-[72px_1fr]' : 'grid-cols-[1fr_72px]'}`
+              }
+            >
+              <div
+                className={
+                  isMobile
+                    ? 'col-start-2 pl-4'
+                    : side === 0
+                      ? 'col-start-2 pl-10 pr-2'
+                      : 'col-start-1 pr-10 pl-2'
+                }
+              >
+                <JourneyCard item={item} />
+              </div>
+            </li>
+          )
+        })}
 
-        {/* Head dot (glowing mint tip) — desktop + mobile, motion only. */}
+        {/* Travelling glow strip (motion only) — above the path, UNDER the
+            cards so it never draws across card text. */}
         <div
-          ref={headRef}
+          ref={stripRef}
           aria-hidden
-          className={`absolute z-20 h-3.5 w-3.5 rounded-full bg-brand-mint ${reducedMotion ? 'hidden' : ''
-            }`}
-          style={{ boxShadow: `0 0 14px 4px ${HEAD_GLOW}, 0 0 34px 10px rgba(65,223,151,0.25)`, top: 0, left: 0 }}
+          className={`absolute left-0 top-0 z-0 h-[4px] w-[92px] rounded-full ${
+            reducedMotion ? 'hidden' : ''
+          }`}
+          style={{
+            background: `linear-gradient(90deg, rgba(184,255,228,0) 0%, rgba(184,255,228,0.35) 55%, ${STRIP_HEAD} 100%)`,
+            boxShadow: `0 0 10px 2px ${STRIP_GLOW}, 0 0 26px 6px rgba(65,223,151,0.2)`,
+          }}
         />
       </ul>
     </section>
   )
 }
+
+/* EDGE_INSET re-export keeps the stair builder's inset tunable from one place. */
+export { EDGE_INSET }

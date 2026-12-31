@@ -5,7 +5,7 @@ export function JourneyCard({ item }: { item: JourneyItem }) {
   return (
     <div
       data-card
-      className="rounded-card border border-line bg-surface p-5 transition-colors duration-300 hover:border-brand-green/40"
+      className="rounded-card border border-line bg-[#0A1614] p-5 shadow-[0_0_0_4px_var(--color-bg)] transition-colors duration-300 hover:border-brand-green/40"
     >
       <p className="font-mono text-[11px] uppercase tracking-widest text-brand-teal">
         {item.period}

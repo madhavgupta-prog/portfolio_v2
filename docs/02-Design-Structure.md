@@ -23,7 +23,7 @@ Phases (your timings [C]):
 | 2.4–3.5 s | Glow pulse: bloom 0.25 → peak ≈1.2 → settles, emissive rises then eases |
 | 3.5–4.7 s | **Open**: logo group scales down and travels to the navbar logo slot, loader bg fades/curtain parts, hero staggers in |
 Hero stagger: name chars mask-rise → avatar rise+fade (green glow pulse) → role lines → CTAs → social rail → nav items.
-Rules: once per session, Esc/click to skip, Lenis stopped while running, waits for fonts + avatar decode before Open, reduced-motion/no-WebGL → 0.4 s fade (CSS ghost logo).
+Rules: once per session, Esc/click to skip (**no visible skip button** — owner fix-pass), Lenis stopped while running, waits for fonts + avatar decode before Open, reduced-motion/no-WebGL → 0.4 s fade (CSS ghost logo). Camera sweep start softened ((2.0,-1.1,4.6)); settled face-on MG ≈ **35% of viewport height** (owner fix-pass; was ~70%).
 
 ## 3. Hero & avatar
 Layers: dark gradient + green glow → giant name → **avatar cut-out (transparent WebP)** → roles/CTAs/social rail. Avatar: 4:5, head-to-chest bleeding off bottom, ≥2000 px tall, <200 KB.
@@ -35,8 +35,11 @@ Layers: dark gradient + green glow → giant name → **avatar cut-out (transpar
 - *Hover:* CTAs swap fill (gradient ↔ outline/white) in .3 s; social-rail icons nudge +4px and brighten; navbar active pill slides between items.
 - No mouse-follow/parallax effects. Everything is transform/opacity, paused when the hero is off-screen; reduced-motion = static.
 
-## 4. Journey — stair timeline with scroll trace (10 nodes, see 04-Content)
-- **Path:** one SVG path with rounded corners (same rounded-corner feel as the logo). Node *i* sits on the **left edge** (even) or **right edge** (odd). Between nodes the line drops half the gap, **steps across** to the opposite edge, drops again — a staircase/snake.
+## 4. Journey — stair timeline with scroll trace (7 nodes, see 04-Content) [owner fix-pass]
+- **Heading:** one big heading "Let's begin the journey" ("journey" in the brand gradient), no mono kicker.
+- **Path:** one continuous unbroken SVG path with rounded corners (same feel as the logo), rendered BEHIND the cards. Node *i* sits on the **left edge** (even) or **right edge** (odd). Between nodes the line drops half the gap, **steps across** to the opposite edge, drops again — a staircase/snake. Horizontal steps happen inside the gaps between cards, never across a card; short stubs connect the line to each card's side. Mobile: vertical rail down the left with stubs into the cards.
+- **Cards:** opaque solid background (path never shows through), identical vertical gap (64px desktop / 48px mobile), consistent min-height, no collisions at 1440/1024/390. **No stationary rings/dots.**
+- **Head:** a travelling STRIP (≈90px glowing gradient segment, round ends, transparent tail → bright mint head) oriented along the path tangent, moving with the scrub. Cards reveal when it passes their vertical centre.
 - **Draw:** `ScrollTrigger` scrub (start `top 70%`, end `bottom 60%`, scrub .6) drives `DrawSVG` 0→100%. A faint ghost path (8%) shows the full route.
 - **Head:** glowing mint dot at the drawn tip (`getPointAtLength`), soft blur glow, gradient stroke teal→green.
 - **Nodes:** ring + dot; when the tip passes a node's length-fraction → ring scales 1→1.25→1, glow pulse, card reveals (`y 30→0`, opacity, clip-path).
@@ -64,7 +67,7 @@ Detail route `/projects/:slug` later.
 - Mobile/reduced-motion: native swipe with scroll-snap; caption updates via IntersectionObserver.
 
 ## 6. Other sections
-- **About:** scroll-scrubbed word highlight, skills/tools row.
+- **About:** giant translucent vertical "ABOUT" word on the left (~7% opacity, outline), scrub-highlighted paragraph (owner wording), skills/tools chips; **no stat chips, no section heading** (owner fix-pass).
 - **Get in Touch + Footer:** two-column heading/details | form card; footer with nav, socials, visits/Like, large outline wordmark.
 - **Music toggle:** floating bottom-left, animated bars when playing, muted by default.
 - **Scroll-to-top:** bottom-right.

@@ -254,13 +254,7 @@ export function Preloader() {
       className="fixed inset-0 z-100 cursor-pointer bg-bg-preload"
     >
       {showFallback && <PreloaderFallback />}
-      <button
-        type="button"
-        onClick={skip}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-pill border border-brand-green/40 bg-white/5 px-5 py-2 font-mono text-xs uppercase tracking-widest text-brand-mint backdrop-blur"
-      >
-        Skip intro
-      </button>
+      {/* No visible skip UI: Esc or click-anywhere skips (owner fix-pass #6). */}
     </div>
   )
 }

@@ -18,8 +18,10 @@ const RADIAL_SEGS = 20
 
 const TOP_COLOR = new THREE.Color(0x1f8291)
 const BOTTOM_COLOR = new THREE.Color(0x52eb9c)
-const CAM_START = new THREE.Vector3(3.1, -1.7, 3.8)
-const CAM_END = new THREE.Vector3(0.0, 0.0, 5.2) // face-on; (0,5.2) bug → looking straight down
+// Softer close-up at the sweep start (was (3.1,-1.7,3.8)) and a farther
+// face-on end so the finished MG reads ≈35% of viewport height (owner fix-pass).
+const CAM_START = new THREE.Vector3(2.0, -1.1, 4.6)
+const CAM_END = new THREE.Vector3(0.0, 0.0, 10.4) // face-on; ≈35% of viewport height
 
 const easeInOutCubic = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2

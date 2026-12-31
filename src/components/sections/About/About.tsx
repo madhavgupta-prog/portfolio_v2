@@ -3,42 +3,33 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
-import { SectionHeading } from '../../ui/SectionHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /**
- * About paragraph — Content §2 exactly. **bold** = highlight words: they get
- * the brand gradient when the scroll-scrub lights them up.
+ * About paragraph (owner-approved wording). Highlight runs get the brand
+ * gradient when the scroll-scrub lights them up.
  */
 const PARAGRAPH: Array<{ text: string; highlight?: boolean }> = [
   { text: 'Hi, I\u2019m ' },
   { text: 'Madhav', highlight: true },
   { text: ', an ' },
   { text: 'Instrumentation & Control Engineering', highlight: true },
-  { text: ' student at NIT Jalandhar, growing from a ' },
-  { text: 'full-stack developer', highlight: true },
-  { text: ' into an ' },
-  { text: 'AI engineer', highlight: true },
-  { text: '. I like ' },
-  { text: 'combining creativity with logic', highlight: true },
-  { text: ', and building where ' },
-  { text: 'hardware, software and data', highlight: true },
-  { text: ' meet — from a BLE sensor pipeline at IIT Ropar and a breathing-detection radar to retail analytics on 1M+ rows. Right now I\u2019m going deep on LLMs, RAG, agents, LangGraph and MCP.' },
+  { text: ' student at NIT Jalandhar. ' },
+  { text: 'Constantly learning', highlight: true },
+  { text: ', ' },
+  { text: 'constantly improving', highlight: true },
+  { text: ' — I embrace new ideas and turn them into ' },
+  { text: 'actionable outcomes', highlight: true },
+  { text: '.' },
 ]
-
-const STATS = [
-  { value: 250, suffix: '+', label: 'LeetCode' },
-  { label: 'Open to open source' },
-  { label: 'IIT Ropar research intern' },
-] as const
 
 const SKILL_GROUPS: Array<{ group: string; items: string[] }> = [
   { group: 'Languages', items: ['C', 'C++', 'Python', 'JavaScript', 'TypeScript', 'HTML', 'CSS'] },
   { group: 'Frontend', items: ['React', 'React Router', 'Axios', 'GSAP'] },
   { group: 'Backend & DB', items: ['FastAPI', 'Node.js', 'Express', 'REST', 'JWT', 'PostgreSQL', 'MySQL', 'MongoDB', 'Supabase'] },
   { group: 'Data & Vision', items: ['Pandas', 'NumPy', 'SQL', 'Power BI', 'RFM analysis', 'data cleaning', 'OpenCV'] },
-  { group: 'AI / LLM', items: ['LangChain', 'LangGraph', 'RAG', 'MCP', 'Ollama'] },
+  { group: 'AI / LLM', items: ['RAG', 'Ollama', 'Groq', 'learning more\u2026'] },
   { group: 'Core & Hardware', items: ['Arduino', 'ESP32', 'Portenta H7', 'Nicla Sense ME', 'CRO', 'MATLAB/Simulink'] },
   { group: 'Tools', items: ['Git', 'GitHub Actions', 'Docker', 'Postman', 'VS Code', 'Vercel', 'Figma', 'Excel'] },
   { group: 'CS fundamentals', items: ['DSA', 'OOP', 'DBMS', 'OS', 'CN'] },
@@ -53,6 +44,8 @@ function splitWords(text: string): string[] {
 
 const chipClass =
   'rounded-pill border border-line bg-surface px-3 py-1.5 font-body text-sm text-text-muted transition-all duration-300 hover:border-brand-green/50 hover:text-text hover:shadow-[0_0_16px_rgba(65,223,151,0.18)]'
+const chipSoftClass =
+  'rounded-pill border border-dashed border-line bg-surface/60 px-3 py-1.5 font-body text-sm italic text-text-muted/70'
 
 export function About() {
   const reducedMotion = useReducedMotion()
@@ -121,37 +114,25 @@ export function About() {
     { scope: rootRef, dependencies: [reducedMotion] },
   )
 
-  // ---- Stat count-up (250+ LeetCode) on enter ----
-  useGSAP(
-    () => {
-      const counters = rootRef.current?.querySelectorAll<HTMLElement>('[data-count]')
-      if (!counters?.length || reducedMotion) return
-      counters.forEach((el) => {
-        const target = Number(el.dataset.count)
-        const obj = { v: 0 }
-        gsap.to(obj, {
-          v: target,
-          duration: 1.6,
-          ease: 'power2.out',
-          snap: { v: 1 },
-          onUpdate: () => {
-            el.textContent = `${Math.round(obj.v)}${el.dataset.suffix ?? ''}`
-          },
-          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-        })
-      })
-    },
-    { scope: rootRef, dependencies: [reducedMotion] },
-  )
-
   return (
-    <section ref={rootRef} id="about" className="mx-auto max-w-5xl px-4 py-24">
-      <SectionHeading kicker="About" title="From full-stack to AI engineer" />
+    <section ref={rootRef} id="about" className="relative mx-auto max-w-5xl overflow-hidden px-4 py-24">
+      {/* Giant translucent vertical ABOUT word, behind the content (aria-hidden). */}
+      <span
+        aria-hidden
+        className="
+          pointer-events-none absolute -left-6 top-1/2 z-0 hidden select-none
+          font-display text-[13rem] font-bold uppercase leading-none tracking-tight
+          text-transparent opacity-[0.07] [writing-mode:vertical-rl] md:block
+        "
+        style={{ WebkitTextStroke: '2px #3DB9AC' }}
+      >
+        ABOUT
+      </span>
 
       {/* Paragraph, large type; words light up on scroll */}
       <p
         ref={paraRef}
-        aria-label="Hi, I'm Madhav, an Instrumentation and Control Engineering student at NIT Jalandhar, growing from a full-stack developer into an AI engineer. I like combining creativity with logic, and building where hardware, software and data meet — from a BLE sensor pipeline at IIT Ropar and a breathing-detection radar to retail analytics on 1M+ rows. Right now I'm going deep on LLMs, RAG, agents, LangGraph and MCP."
+        aria-label="Hi, I'm Madhav, an Instrumentation and Control Engineering student at NIT Jalandhar. Constantly learning, constantly improving — I embrace new ideas and turn them into actionable outcomes."
         className="max-w-4xl font-display text-[clamp(1.5rem,1.1rem+2.2vw,3rem)] leading-snug text-text"
       >
         {PARAGRAPH.map((run, i) =>
@@ -175,27 +156,6 @@ export function About() {
         )}
       </p>
 
-      {/* Stat chips */}
-      <ul className="mt-10 flex flex-wrap gap-3" aria-label="Highlights">
-        {STATS.map((s) => (
-          <li
-            key={s.label}
-            className="flex items-baseline gap-2 rounded-pill border border-line bg-surface px-4 py-2 font-mono text-sm text-text"
-          >
-            {'value' in s && typeof s.value === 'number' ? (
-              <>
-                <span data-count={s.value} data-suffix={s.suffix}>
-                  0+
-                </span>
-                <span className="text-text-muted">{s.label}</span>
-              </>
-            ) : (
-              <span className="text-text-muted">{s.label}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-
       {/* Skills grid */}
       <div className="mt-14 grid gap-x-10 gap-y-8 md:grid-cols-2">
         {SKILL_GROUPS.map((g) => (
@@ -203,7 +163,11 @@ export function About() {
             <h3 className="font-mono text-xs uppercase tracking-widest text-brand-teal">{g.group}</h3>
             <ul className="mt-3 flex flex-wrap gap-2">
               {g.items.map((item) => (
-                <li key={item} data-chip className={chipClass}>
+                <li
+                  key={item}
+                  data-chip
+                  className={item.endsWith('\u2026') ? chipSoftClass : chipClass}
+                >
                   {item}
                 </li>
               ))}

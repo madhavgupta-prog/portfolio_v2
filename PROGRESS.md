@@ -89,6 +89,26 @@ Also: close the tab or clear sessionStorage to replay.
 - `npm run typecheck` / `npm run lint`
 - Replay intro (dev): `http://localhost:5173/?intro=1`
 
+## Fix-pass (owner, post-Phase 5)
+- **About:** giant translucent vertical "ABOUT" word; paragraph replaced with the
+  owner's short version (highlights: Madhav, Instrumentation & Control
+  Engineering, Constantly learning, constantly improving, actionable outcomes);
+  stat chips + count-up removed; AI/LLM chips now RAG · Ollama · Groq ·
+  learning more… (soft/italic).
+- **Intro:** settled face-on MG ≈ 35% viewport height (CAM_END z 10.4), softer
+  camera start (2.0,-1.1,4.6), visible Skip button removed (Esc/click remain).
+- **Journey:** 7 nodes (PV Array, FairShare, AI Engineer Journey removed), new
+  big heading "Let's begin the journey" (gradient "journey"), shortened texts,
+  opaque cards with uniform gaps, one continuous path behind cards with gap
+  steps + side stubs (mobile: left rail + stubs), no rings/dots, travelling
+  glow strip oriented along the path tangent replaces the head dot.
+- **Tab-switch reload investigation:** no reload/navigation after hidden→visible
+  on dev AND `vite preview` (frame-navigated + load-event assertions);
+  sessionStorage flag written on finish and on all skip paths; no
+  location.reload/visibilitychange/pageshow reload logic in src. Root cause of
+  what the owner saw is environmental: Vite dev-server restarts and Edge's
+  sleeping-tabs discarding reload the page by themselves.
+
 ## Known issues / TODOs
 
 - **FIXED in the fix-pass:** the logo→navbar handoff is now a true unprojection
