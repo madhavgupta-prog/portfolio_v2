@@ -19,6 +19,11 @@ New project in a **new repo/folder** (suggested `madhav-portfolio`). The old HTM
 - A11y: keyboard reachable, visible focus, ARIA tabs for project categories, `aria-live` for form status/cert caption.
 - Perf: initial JS < 250 KB gz (Three.js is a lazy chunk, first visit only); dispose the WebGL scene after the intro; WebP images with width/height.
 
+## PROGRESS.md — keep it current
+At the end of **every phase**, update `PROGRESS.md` (repo root): which phases are
+done / in progress / next, the standing content decisions, dev commands and known
+issues. A new session resumes from that file first.
+
 ## Working method
 Work **phase by phase** (TRD §9). After each phase: run `npm run build` + typecheck + lint, summarise what changed, list anything uncertain, and **stop for review**. Don't start the next phase unasked.
 Phases: 1 tokens/shell/Lenis → 2 preloader + intro orchestration → 3 hero + avatar → 4 about → 5 journey trace → 6 projects (deck→spread, tabs/Flip, cards) → 7 certificates slider → 8 contact + backend → 9 footer counters + music → 10 perf/a11y pass.

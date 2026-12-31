@@ -4,6 +4,8 @@ import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { ScrollToTop } from './components/layout/ScrollToTop'
 import { SmoothScrollProvider } from './components/layout/SmoothScrollProvider'
+import { IntroProvider } from './context/IntroContext'
+import { Preloader } from './components/preloader/Preloader'
 import Home from './routes/Home'
 import ProjectDetail from './routes/ProjectDetail'
 
@@ -18,7 +20,8 @@ function ScrollManager() {
 export default function App() {
   return (
     <BrowserRouter>
-      <SmoothScrollProvider>
+      <IntroProvider>
+        <SmoothScrollProvider>
         <ScrollManager />
         <a
           href="#home"
@@ -33,7 +36,9 @@ export default function App() {
         </Routes>
         <Footer />
         <ScrollToTop />
+        <Preloader />
       </SmoothScrollProvider>
+      </IntroProvider>
     </BrowserRouter>
   )
 }
