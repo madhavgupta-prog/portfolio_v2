@@ -10,7 +10,7 @@
 | 1. Scaffold, tokens, Lenis+ScrollTrigger, shells, route skeleton | ✅ done (commit `efb65f4`, `4168f7c`) | Vite + React 19 + TS 5.9 strict + Tailwind v4 CSS-first + GSAP/@gsap/react + Lenis. `public/logo.svg` + `favicon.svg` from prototype M/G geometry. |
 | Hero wordmark | ✅ done (commit `3a53a60`) | `<h1>` name replaced by `/madhav-wordmark.png` (PNG added by owner) with text fallback if missing. |
 | 2. Preloader + intro orchestration | ✅ done (this commit) | See "Phase 2 notes" below. |
-| 3. Hero + avatar | ⬜ next | Real avatar cut-out, hero stagger hooks wired to the intro's open phase. |
+| 3. Hero + avatar | ✅ done (this commit) | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full 1.3 s after intro / 0.6 s short if skipped/seen), ambient drifting blobs + breathing avatar glow (paused off-screen), scrubbed scroll-depth parallax, h1 = sr-only "Madhav Gupta" + decorative wordmark, avatar.webp (real cut-out present, 498 KB — over the <200 KB spec, see known issues). |
 | 4. About | ⬜ | |
 | 5. Journey trace (10 nodes) | ⬜ | |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ⬜ | |
@@ -65,9 +65,12 @@ Also: close the tab or clear sessionStorage to replay.
 
 ## Known issues / TODOs
 
-- The logo→navbar handoff tween is an approximation (NDC-scaled position/scale);
-  exact unprojection polish lands with the hero work in Phase 3.
-- Hero stagger hooks: the open sequence currently only fades the loader; the
-  per-element hero stagger is Phase 3 work (hooks exist in the orchestrator flow).
-- `avatar.webp` is still a placeholder until the owner supplies the cut-out.
+- **Logo→navbar handoff is an approximation (NDC-scaled position/scale), not a
+  true unprojection. Owner asked to fix it properly at the start of Phase 4**
+  using the real navbar logo rect, because the hero stagger chains onto it.
+- `public/avatar.webp` is the owner's real cut-out but is 498 KB — over the
+  <200 KB spec (Design §3). Needs recompression (≥2000 px tall, alpha WebP).
+- Navbar active pill slide (hover between items) is a hover-polish item still
+  open from Phase 3 (scrollspy highlight exists; pill animation not yet built).
+- `public/audio/` is empty; music toggle shows "Track coming soon".
 - `public/audio/` is empty; music toggle shows "Track coming soon".

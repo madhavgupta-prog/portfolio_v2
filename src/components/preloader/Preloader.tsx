@@ -3,38 +3,17 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useIntro } from '../../context/IntroContext'
 import { hasWebGL } from '../../lib/webgl'
+import { INTRO_SEEN_KEY, markIntroSeen, shouldForceReplay } from '../../lib/intro'
 import { PreloaderFallback } from './PreloaderFallback'
 import { runOpenSequence } from './openSequence'
 import type { LogoScene } from './logoScene'
 
-const SESSION_KEY = 'introSeen'
-const SCENE_CHUNK = () => import('./logoScene')
 const CHUNK_TIMEOUT_MS = 2500
 const OPEN_DURATION_MS = 1200
 
-/** Dev-only replay: ?intro=1 clears the session flag. Stripped from prod builds. */
-function shouldForceReplay(): boolean {
-  if (import.meta.env.DEV) {
-    try {
-      return new URLSearchParams(window.location.search).get('intro') === '1'
-    } catch {
-      /* ignore */
-    }
-  }
-  return false
-}
-
 function hasSeenIntro(): boolean {
-  if (shouldForceReplay()) {
-    try {
-      sessionStorage.removeItem(SESSION_KEY)
-    } catch {
-      /* ignore */
-    }
-    return false
-  }
   try {
-    return sessionStorage.getItem(SESSION_KEY) === '1'
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
   } catch {
     return false
   }
@@ -60,14 +39,6 @@ function whenAssetsReady(): Promise<void> {
   return Promise.all([fonts, decoded]).then(() => undefined)
 }
 
-function markSeen(): void {
-  try {
-    sessionStorage.setItem(SESSION_KEY, '1')
-  } catch {
-    /* ignore */
-  }
-}
-
 /**
  * Intro orchestrator (TRD §4.9). Decides WebGL vs fallback, lazy-imports the
  * Three module, plays trace → glow → open, handles skip (Esc/click),
@@ -82,7 +53,7 @@ export function Preloader() {
     // Render the WebGL intro only if it can actually run (TRD §4.8).
     () =>
       !(
-        hasSeenIntro() ||
+        (hasSeenIntro() && !shouldForceReplay()) ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
         !hasWebGL()
       ),
@@ -90,7 +61,7 @@ export function Preloader() {
 
   // Skipped modes: mark seen once so later visits skip too.
   useEffect(() => {
-    if (!mounted && !hasSeenIntro()) markSeen()
+    if (!mounted && !hasSeenIntro()) markIntroSeen()
   }, [mounted])
 
   useEffect(() => {
@@ -104,7 +75,7 @@ export function Preloader() {
     lenis?.stop()
 
     // Start the three chunk download immediately (it may already be in flight).
-    const chunkPromise: Promise<typeof import('./logoScene')> = SCENE_CHUNK()
+    const chunkPromise: Promise<typeof import('./logoScene')> = import('./logoScene')
     const chunkOrTimeout: Promise<typeof import('./logoScene') | 'timeout'> = Promise.race([
       chunkPromise,
       new Promise<'timeout'>(() => {}),
@@ -124,8 +95,8 @@ export function Preloader() {
       const ndcX = (cx / window.innerWidth) * 2 - 1
       const ndcY = -(cy / window.innerHeight) * 2 + 1
       // Approximate world-space handoff: move/scale the group toward the
-      // navbar logo slot while the loader bg fades (exact unprojection polish
-      // lands with the hero work in Phase 3).
+      // navbar logo slot while the loader bg fades. TODO(Phase 3): true
+      // unprojection so the hero stagger can chain off the same landing spot.
       const group = scene.getLogoGroup()
       const targetScale = rect.width / (window.innerWidth * 0.35)
       return {
@@ -148,7 +119,7 @@ export function Preloader() {
     }
 
     const playOpen = async (): Promise<void> => {
-      markSeen()
+      markIntroSeen()
       const scene = sceneRef.current
 
       if (scene) {
@@ -184,7 +155,7 @@ export function Preloader() {
           setShowFallback(true)
           await new Promise((r) => setTimeout(r, 600))
           if (cancelled) return
-          markSeen()
+          markIntroSeen()
           finish()
           return
         }
@@ -203,7 +174,7 @@ export function Preloader() {
         // Chunk failed to load → graceful fallback.
         setShowFallback(true)
         setTimeout(() => {
-          markSeen()
+          markIntroSeen()
           finish()
         }, 600)
       }
@@ -254,7 +225,7 @@ export function Preloader() {
       role="status"
       aria-label="Loading — press Escape to skip"
       onClick={handleClick}
-      className="fixed inset-0 z-[100] cursor-pointer bg-bg-preload"
+      className="fixed inset-0 z-100 cursor-pointer bg-bg-preload"
     >
       {showFallback && <PreloaderFallback />}
       <button
@@ -267,5 +238,3 @@ export function Preloader() {
     </div>
   )
 }
-
-

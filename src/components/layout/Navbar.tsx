@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { gsap } from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { useIntro } from '../../context/IntroContext'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 
 const NAV_ITEMS = [
   { href: '#home', label: 'Home' },
@@ -14,6 +18,32 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [active, setActive] = useState<string>('home')
   const [open, setOpen] = useState(false)
+  const { phase } = useIntro()
+  const reducedMotion = useReducedMotion()
+  const rootRef = useRef<HTMLElement>(null)
+
+  // Nav items join the hero's intro stagger (Design §2), from outside the hero.
+  useGSAP(
+    () => {
+      const items = gsap.utils.selector(rootRef)('[data-hero-el="nav-item"]')
+      if (!items.length || reducedMotion) return
+
+      if (phase === 'trace') {
+        gsap.set(items, { y: -10, opacity: 0 })
+      } else {
+        const short = !document.body.classList.contains('intro-lock')
+        gsap.to(items, {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.04,
+          delay: short ? 0.45 : 1.3,
+          ease: 'power3.out',
+        })
+      }
+    },
+    { scope: rootRef, dependencies: [phase, reducedMotion] },
+  )
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((i) => document.getElementById(i.href.slice(1)))
@@ -42,6 +72,7 @@ export function Navbar() {
                 <a
                   href={item.href}
                   aria-current={active === item.href.slice(1) ? 'true' : undefined}
+                  data-hero-el="nav-item"
                   className={`rounded-pill px-3 py-1.5 font-body text-sm transition-colors ${active === item.href.slice(1)
                       ? 'bg-surface text-brand-green'
                       : 'text-text-muted hover:text-text'
