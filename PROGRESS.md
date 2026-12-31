@@ -12,12 +12,28 @@
 | 2. Preloader + intro orchestration | ✅ done (this commit) | See "Phase 2 notes" below. |
 | 3. Hero + avatar | ✅ done + fix-pass | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full after intro / 0.6 s short if skipped/seen), ambient blobs + breathing glow (paused off-screen), scrubbed scroll depth, icon social rail with hover labels, navbar sliding active pill, avatar bottom-anchored with soft fade mask, role lines flanking mid-body. |
 | 4. About | ✅ done (this commit) | Scrub-highlight paragraph (word-by-word, gradient highlights, sr-only full text), stat chips with 250+ count-up, 8 skill groups as batched-reveal chips, "Beyond code" strip. |
-| 5. Journey trace (10 nodes) | ⬜ | |
+| 5. Journey trace (10 nodes) | ✅ done (this commit) | Staircase SVG between alternating edges, scrubbed draw, mint head dot, node pulses + card reveals, ghost path, resize/font rebuild, reduced-motion static, inert "Know more". |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ⬜ | |
 | 7. Certificates slider | ⬜ | |
 | 8. Contact + backend | ⬜ | |
 | 9. Footer counters + music | ⬜ | |
 | 10. Perf/a11y pass | ⬜ | |
+
+## Phase 5 notes
+- `src/data/journey.ts` — `JourneyItem` type + the 10 nodes from Content §4,
+  texts verbatim (`detailHref` reserved, unused).
+- `src/components/sections/Journey/` — `buildStairPath.ts` (stair/snake `d`
+  with quadratic corners), `JourneyNode.tsx` (ring+dot, card inset toward the
+  inside), `JourneyCard.tsx` (mono period, title, summary, inert `aria-disabled`
+  "Know more →" with "Coming soon" tooltip), `Journey.tsx` (SVG in pixel-space
+  viewBox, ghost path 8%, gradient stroke drawn by scrubbed ScrollTrigger,
+  head dot via `getPointAtLength`, per-layout node length fractions compared
+  in `onUpdate`, ResizeObserver + `fonts.ready` rebuilds with
+  `ScrollTrigger.refresh()`, end-state safety trigger, reduced-motion = fully
+  static/lit, cards readable in DOM order without JS).
+- GSAP plugins note: SplitText/DrawSVG/Flip are free since 3.13 — for
+  char/line splits later prefer the official SplitText (verify licence at
+  install). Journey's draw uses dasharray (no plugin needed).
 
 ## Phase 4 notes
 - `src/components/sections/About/About.tsx` — Content §2 paragraph verbatim
