@@ -47,6 +47,36 @@ body.intro-lock {
   }
 }
 
+/* Projects deck state: cards stack at the centre of the pinned viewport; the
+   grid keeps its height via aspect-ratio padding while cards are absolute. */
+#projects [role=tabpanel].is-decking {
+  min-height: 72vh;
+}
+[data-project-card].is-deck {
+  --i: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 86%);
+  transform:
+    translate(calc(-50% + var(--i) * 14px), calc(-50% + var(--i) * -10px))
+    rotate(calc(var(--i) * 2.2deg))
+    scale(calc(1 - var(--i) * 0.035));
+  z-index: calc(10 - var(--i));
+}
+
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
+  }
+}
+
+@property --sweep {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 /* Visible keyboard focus */
 :focus-visible {
   outline: 2px solid var(--color-brand-green);

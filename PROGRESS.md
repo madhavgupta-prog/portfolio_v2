@@ -13,7 +13,7 @@
 | 3. Hero + avatar | ✅ done + fix-pass | Layered hero (glow blobs → wordmark → avatar overlap → roles → CTAs → social rail), intro-linked stagger (full after intro / 0.6 s short if skipped/seen), ambient blobs + breathing glow (paused off-screen), scrubbed scroll depth, icon social rail with hover labels, navbar sliding active pill, avatar bottom-anchored with soft fade mask, role lines flanking mid-body. |
 | 4. About | ✅ done (this commit) | Scrub-highlight paragraph (word-by-word, gradient highlights, sr-only full text), stat chips with 250+ count-up, 8 skill groups as batched-reveal chips, "Beyond code" strip. |
 | 5. Journey trace (10 nodes) | ✅ done (this commit) | Staircase SVG between alternating edges, scrubbed draw, mint head dot, node pulses + card reveals, ghost path, resize/font rebuild, reduced-motion static, inert "Know more". |
-| 6. Projects (deck→spread, 4 tabs, "Also built" row) | ⬜ | |
+| 6. Projects (deck→spread, 4 tabs, "Also built" row) | ✅ done (this commit) | Option A deck→spread pin Flip, ARIA tabs + sliding gradient pill, filter Flip, placeholder covers, button rule, hover effects, mobile list + batch reveal. |
 | 7. Certificates slider | ⬜ | |
 | 8. Contact + backend | ⬜ | |
 | 9. Footer counters + music | ⬜ | |
@@ -108,6 +108,26 @@ Also: close the tab or clear sessionStorage to replay.
   location.reload/visibilitychange/pageshow reload logic in src. Root cause of
   what the owner saw is environmental: Vite dev-server restarts and Edge's
   sleeping-tabs discarding reload the page by themselves.
+
+## Phase 6 notes
+- `src/data/projects.ts` — `Project` (TRD §13) + 8 featured + 2 also-built,
+  facts verbatim from Content §5. **No dates on cards** (status chip only);
+  "LTE Cat.4" only; PV = "Team project"; FairShare stack
+  "React, TypeScript → MERN, OAuth"; Portfolio v1 = inert Know more (TBD URLs).
+- `ProjectCard.tsx` — name-only cover (initials, gradient bg, hover scale),
+  category + status badges, one-liner, role/outcome chips, ≤4 stack tags +n,
+  GitHub (new tab) / inert Know more; hover = border sweep (rotating conic,
+  `@property --sweep`), View chip slides up.
+- `Projects.tsx` — heading "Selected work" (gradient "work"); ARIA tabs
+  (roving tabindex, arrows/Home/End) with sliding gradient pill, disabled
+  until spread; deck (`is-deck` CSS, per-index offset/rotate) → pinned scrub
+  Flip (absolute+scale, stagger .6) via `gsap.matchMedia` ≥769px; on spread
+  complete the Flip is killed + inline props cleared so cards return to grid
+  flow (grid-height-collapse fix); filter Flip only after spread
+  (`prevCardsRef`); mobile = no pin, ScrollTrigger.batch reveal; reduced
+  motion = static grid. Also-built = compact 2-card row below the grid.
+- Initial JS **157.9 KB gz** (Flip added ~15 KB; budget 250). Three still
+  separate (144 KB gz).
 
 ## Fix-pass 2 (owner, post-Phase 5)
 - **Hero CTA:** "Work Together" replaced by **Resume** → `/resume.pdf`
