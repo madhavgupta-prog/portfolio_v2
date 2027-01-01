@@ -15,9 +15,10 @@
 | 5. Journey trace (10 nodes) | ✅ done (this commit) | Staircase SVG between alternating edges, scrubbed draw, mint head dot, node pulses + card reveals, ghost path, resize/font rebuild, reduced-motion static, inert "Know more". |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ✅ done (this commit) | Option A deck→spread pin Flip, ARIA tabs + sliding gradient pill, filter Flip, placeholder covers, button rule, hover effects, mobile list + batch reveal. |
 | 7. Certificates slider | ✅ done (this commit) | Endless conveyor: constant-speed infinite loop (2 copies, modulo wrap), captions on-card, no interaction, off-screen/tab-hidden pause, reduced-motion static grid, sr-only list. |
-| 8. Contact + backend | ✅ form done (this commit); backend STUBBED — open question | RHF+Zod validated form (name/email/message), full state machine, socials, no phone. |
-| 9. Footer counters + music | ⬜ | |
-| 10. Perf/a11y pass | ⬜ | |
+| 8. Contact + backend | ✅ form done (commit `fbf8629`); backend STUBBED — open question | RHF+Zod validated form (name/email/message), full state machine, socials, no phone. |
+| 9. Footer counters + music | ✅ counters REMOVED (this pass) — owner decision | Footer = tagline + socials + © only; the Supabase counter open question is moot. Music toggle still pending a track file. |
+| Redesign pass (owner, this pass) | ✅ done (this commit) | Projects carousel replaces deck→spread; Tech rename; project list changes; Journey smoothing; category accents; Contact theme shift; footer simplified. |
+| 10. Perf/a11y pass | ⬜ | Load-time findings below feed into it. |
 
 ## Phase 5 notes
 - `src/data/journey.ts` — `JourneyItem` type + the 10 nodes from Content §4,
@@ -74,8 +75,56 @@ Also: close the tab or clear sessionStorage to replay.
 
 ## Decisions already made (keep)
 
-- Only 4 project tabs: All · Core/IoT · Technical · Analytical.
-- "Also built" = compact row of small cards below the grid (not a tab, not in the deck).
+- Only 4 project tabs: All · Core/IoT · Tech · Analytical ("Technical" renamed "Tech" in the v3.3 pass).
+- "Also built" = compact row of small cards below the carousel (not a tab, not in the loop).
+- BLE Environmental Monitoring removed as a Projects card (v3.3) — lives in the future IIT Ropar Journey detail page instead.
+- Visit/like counters REMOVED from the Footer (v3.3 owner decision); the Supabase counter open question is moot.
+
+## Redesign pass (owner, v3.3 — this commit)
+
+### 1. Projects carousel (replaces deck→spread Flip + pin)
+- `Projects.tsx` rewritten: continuous auto-advancing infinite carousel — one card in view, ~3 s hold (`HOLD_MS`), then a 700 ms slide to the next; seamless wrap via cloned edge slides + snap-back on `transitionend`.
+- Manual control: prev/next buttons, keyboard arrows (carousel focus), touch swipe (pointer events, pointerType 'touch', 48 px / 1.5× horizontal-intent threshold, `touch-action: pan-y`). A manual action pauses autoplay and restarts the timer (resumes after HOLD+SLIDE).
+- Autoplay pauses off-screen (IntersectionObserver, threshold 0.4) — same perf rule as the Certificates conveyor.
+- Tabs filter the card set; switching tabs resets to the first card of the filtered set (derived-adjustment during render, no effect).
+- No pin, no Flip, no ScrollTrigger in this section — the Projects/Certificates overlap bug is structurally gone.
+- Reduced motion: no autoplay, arrows jump instantly.
+- A11y: ARIA carousel pattern (group/slide roledescriptions, sr-only live slide status), off-screen slides `inert` + `aria-hidden`.
+- Verified headlessly: autoplay advance, manual next/prev, wrap-around, tab reset, touch swipe, 1440 + 390 widths, 0 console errors.
+
+### 2. Category rename + project list changes
+- "Technical" → "Tech" everywhere (tab label, `Category` type value is now `'tech'`, CAT_LABEL, docs).
+- BLE Environmental Monitoring entry deleted from `src/data/projects.ts`.
+- BreathGuard: `extraChips: ['Team project']` (same chip row as role/outcome).
+- Control Smart Devices: `extraChips: ['Open-source contribution']`, role already Contributor.
+- AI Engineer Journey: one-liner re-phrased as an active learning path ("Actively tracking and building along a self-directed AI engineering path…"), role chip = "Learning initiative". Nothing invented.
+- New Also-built card: OptiMilk Colorimeter (core-iot category, neutral accent in the row) — absorbance via TCS RGB sensor, facts as given.
+- Also-built visibility bug: the old deck/pin mechanics were clipping it; with the pin gone the row renders normally (verified 3 cards, full height, at 1440 and 390).
+
+### 3. Journey smoothness (root cause found + fixed)
+- Root cause: the scrub handler ran a **300-step `getPointAtLength` walk on every scroll frame** — that burst of path sampling blew the frame budget on scroll ticks, so the trail advanced in visible steps. `scrub: 0.6` also gave little smoothing.
+- Fix: a **720-sample y→length lookup table** built once per layout (the stair path is monotone in y); the per-frame handler is now a **binary search** (O(log n), zero `getPointAtLength` calls except the single head-dot lookup). Scrub smoothing raised 0.6 → 1.
+- Result: trail head glides continuously; reveal order/one-per-band behaviour unchanged.
+
+### 4. Load-time investigation (findings for Phase 10)
+- Current initial JS: **191.9 KB gz** (budget 250 ✓) + CSS 7.5 KB gz. Three.js stays a separate lazy chunk: `logoScene-*.js` 144.4 KB gz, imported only inside the Preloader effect — nothing to defer further there.
+- No chunk is eagerly loaded that shouldn't be: `npm run build` shows exactly two JS chunks; RHF+Zod (~42 KB) is the biggest slice and could move to a lazy Contact chunk in Phase 10 (saves ~20 KB gz from the initial bundle).
+- The "feels heavy" perception is most likely the **intro gating**: fonts.googleapis stylesheet is render-blocking and `openSequence` waits for `fonts.ready` + wordmark/avatar decode before opening. Self-hosting fonts (fontsource) with `font-display: swap` + preloading only 2–3 files would cut the wait meaningfully. Logged for Phase 10; no obvious wrong chunk found.
+
+### 5. Category accent theming
+- Tokens in `globals.css` `@theme`: `--color-cat-core: #4fc3f7` (cyan-blue), `--color-cat-tech: #ffd54f` (warm amber), `--color-cat-analytical: var(--color-brand-green)` (unchanged brand green).
+- `ProjectCard` sets `--cat-accent` per category via an explicit map (id 'core-iot' → token 'core'); badge colour, hover border use `var(--cat-accent, …)` with brand fallback. 'Also built' cards stay neutral.
+- Verified: Core badge renders cyan-blue, Tech amber, Analytical green.
+
+### 6. Contact scroll theme shift (dark → white)
+- Scrubbed GSAP tween (start `top 80%`, end `top 30%`, scrub 0.6, reverses on scroll back) tweens section-level CSS custom properties `--ct-bg/--ct-surface/--ct-text/--ct-text-muted/--ct-line` from the dark palette to a white palette (#f6faf8 bg, #fff surface, #0b1f1a text, #47645c muted, dark-tinted line).
+- Section, form card, inputs, labels and social links read the vars with dark-theme fallbacks, so the whole section (and only it) transitions smoothly.
+- Contrast: dark state unchanged (#040b0a bg / #F2F7F5 text ✓); white state #0b1f1a on #f6faf8 ≈ 14.8:1 and #47645c on #f6faf8 ≈ 5.9:1 (AA ✓).
+- Reduced motion: stays dark (consistent with the rest of the site — the white state is an arrival effect, and a reduced-motion user shouldn't get a theme they never see arrive), no flicker.
+- Verified headlessly: bg tweens rgb(4,11,10) → mid-transition grey-green → rgb(246,250,248) at the three scroll points.
+
+### 7. Footer simplification
+- `Footer.tsx` rewritten: tagline + social links + © only. All counter logic (localStorage visits/likes, like button) removed; no name text. Docs updated (the Supabase counter open question is removed as moot).
 - Journey = 10 nodes.
 - Section order: Hero → About → Journey → Projects → Certificates → Contact → Footer.
 - Name = Madhav Gupta (MG).
@@ -206,7 +255,5 @@ assets; `ICAT.png` deleted. SQL issuer/date question withdrawn.
 - `public/avatar.webp` is the owner's real cut-out but is 498 KB — over the
   <200 KB spec (Design §3). Needs recompression (≥2000 px tall, alpha WebP).
 - `public/audio/` is empty; music toggle shows "Track coming soon".
-- Dev-only diagnostics: `[intro]` console logs (skip reasons) and `?intro=force`
-  (ignores seen flag + reduced-motion). `?intro=1` clears the session flag.
-  All compile out of production builds.
-- `public/audio/` is empty; music toggle shows "Track coming soon".
+- Contact submit handler is still a STUB (backend choice open).
+- **Removed (v3.3):** the Footer visit/like counters and the Supabase-wiring open question — counters are no longer part of the product.

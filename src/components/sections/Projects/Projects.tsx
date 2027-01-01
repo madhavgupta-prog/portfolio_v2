@@ -1,53 +1,203 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Flip } from 'gsap/Flip'
 import { useGSAP } from '@gsap/react'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { PROJECTS, type Category } from '../../../data/projects'
 import { ProjectCard } from './ProjectCard'
 
-gsap.registerPlugin(ScrollTrigger, Flip)
-
 const TABS: Array<{ id: Category | 'all'; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'core-iot', label: 'Core/IoT' },
-  { id: 'technical', label: 'Technical' },
+  { id: 'tech', label: 'Tech' },
   { id: 'analytical', label: 'Analytical' },
 ]
 
 const FEATURED = PROJECTS.filter((p) => p.featured)
 const ALSO_BUILT = PROJECTS.filter((p) => !p.featured)
 
+/** Autoplay: each card holds ~3 s, then advances one step. */
+const HOLD_MS = 3000
+/** Slide transition duration (ms) — matches the CSS transform transition. */
+const SLIDE_MS = 700
+
 /**
- * Projects — Option A: deck → spread (Design §5, TRD §11).
- * Desktop + motion: cards start as a stacked deck; the section pins and ~120vh
- * of scroll scrubs a Flip to a grid; tabs activate after the spread completes
- * and filter with a second Flip (the two never overlap). Mobile/reduced
- * motion: simple list/grid with batch reveal, no pin.
+ * Projects — continuous auto-advancing infinite carousel (owner redesign,
+ * replaces the deck→spread Flip + pin). Cards slide one at a time; each card
+ * pauses in view ~3 s. Arrows (and touch swipe) navigate manually and reset
+ * the autoplay timer, resuming after. The loop is seamless via cloned slides
+ * (shown only during wrap transitions, then snapped back). No pin, no
+ * ScrollTrigger — the Projects/Certificates overlap bug is structurally gone.
+ * Reduced motion: no autoplay, arrows slide instantly (no transition).
  */
 export function Projects() {
   const reducedMotion = useReducedMotion()
   const [tab, setTab] = useState<Category | 'all'>('all')
-  const [spread, setSpread] = useState(false)
   const rootRef = useRef<HTMLElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
   const tablistRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLSpanElement>(null)
-  const [isMobile, setIsMobile] = useState(false)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)')
-    const apply = () => setIsMobile(mq.matches)
-    apply()
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
-  }, [])
+  /** Index into the *logical* list (not the cloned track). */
+  const [index, setIndex] = useState(0)
+  /** Set while a wrap-around transition is animating via clones. */
+  const [wrapping, setWrapping] = useState<null | 'next' | 'prev'>(null)
+  /** Autoplay holds while the user just interacted (resumes after a beat). */
+  const [holdPaused, setHoldPaused] = useState(false)
+  /** Autoplay only runs while the carousel is actually on screen. */
+  const [inView, setInView] = useState(false)
+  const holdTimerRef = useRef<number | null>(null)
 
   const visible = useMemo(
     () => (tab === 'all' ? FEATURED : FEATURED.filter((p) => p.category === tab)),
     [tab],
   )
+  const count = visible.length
+
+  // Track whether the carousel is on screen (autoplay pauses off-screen,
+  // like the Certificates conveyor).
+  useEffect(() => {
+    const vp = viewportRef.current
+    if (!vp) return
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.4 },
+    )
+    io.observe(vp)
+    return () => io.disconnect()
+  }, [])
+
+  /** Restart the autoplay hold timer (called after any manual action). */
+  const restartHold = useCallback(() => {
+    setHoldPaused(true)
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current)
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null
+      setHoldPaused(false) // state change re-runs the autoplay effect → resumes
+    }, HOLD_MS + SLIDE_MS)
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current)
+    },
+    [],
+  )
+
+  // Reset to the first card of the new set when the tab changes
+  // (derived-adjustment pattern: adjust during render, no effect needed).
+  const [prevTab, setPrevTab] = useState(tab)
+  if (prevTab !== tab) {
+    setPrevTab(tab)
+    setIndex(0)
+    setWrapping(null)
+  }
+
+  /** Move one step in direction dir, without wrap (caller handles wraps). */
+  const go = useCallback(
+    (dir: 1 | -1) => {
+      setIndex((i) => {
+        const next = i + dir
+        if (next < 0) {
+          // prev from first → animate to a clone of the last card, then snap.
+          setWrapping('prev')
+          return count - 1
+        }
+        if (next >= count) {
+          // next from last → animate to a clone of the first card, then snap.
+          setWrapping('next')
+          return 0
+        }
+        return next
+      })
+    },
+    [count],
+  )
+
+  /** Manual navigation: slide + reset the autoplay timer. */
+  const manual = useCallback(
+    (dir: 1 | -1) => {
+      restartHold()
+      go(dir)
+    },
+    [go, restartHold],
+  )
+
+  // ---- Autoplay timer (skipped entirely for reduced motion; paused while
+  // the user just interacted and while the carousel is off-screen) ----
+  useEffect(() => {
+    if (reducedMotion || count === 0 || holdPaused || !inView) return
+    const id = window.setTimeout(() => {
+      go(1)
+    }, HOLD_MS)
+    return () => window.clearTimeout(id)
+  }, [index, tab, count, reducedMotion, go, wrapping, holdPaused, inView])
+
+  // ---- Keyboard: left/right arrows navigate when the carousel has focus ----
+  const onCarouselKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      manual(1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      manual(-1)
+    }
+  }
+
+  // ---- Touch swipe (pointer events cover touch + pen) ----
+  useEffect(() => {
+    const vp = viewportRef.current
+    if (!vp) return
+    let startX: number | null = null
+    let startY: number | null = null
+    let tracking = false
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return
+      startX = e.clientX
+      startY = e.clientY
+      tracking = true
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!tracking || startX === null || startY === null) return
+      const dx = e.clientX - startX
+      const dy = e.clientY - startY
+      // Once horizontal intent is clear, stop the page from scroll-fighting.
+      if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        vp.setPointerCapture?.(e.pointerId)
+      }
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!tracking) return
+      const sx = startX
+      const sy = startY
+      tracking = false
+      startX = null
+      startY = null
+      if (sx === null || sy === null) return
+      const dx = e.clientX - sx
+      const dy = e.clientY - sy
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        manual(dx < 0 ? 1 : -1)
+      }
+    }
+    vp.addEventListener('pointerdown', onDown)
+    vp.addEventListener('pointermove', onMove)
+    vp.addEventListener('pointerup', onUp)
+    vp.addEventListener('pointercancel', onUp)
+    return () => {
+      vp.removeEventListener('pointerdown', onDown)
+      vp.removeEventListener('pointermove', onMove)
+      vp.removeEventListener('pointerup', onUp)
+      vp.removeEventListener('pointercancel', onUp)
+    }
+  }, [manual])
+
+  // ---- Snap back after a wrap transition finishes ----
+  const onTrackTransitionEnd = (e: React.TransitionEvent) => {
+    if (e.target !== trackRef.current || e.propertyName !== 'transform') return
+    setWrapping(null)
+  }
 
   // ---- Sliding pill under the active tab ----
   useGSAP(
@@ -72,7 +222,7 @@ export function Projects() {
     { scope: rootRef, dependencies: [tab] },
   )
 
-  // ---- Keyboard navigation for the ARIA tabs ----
+  // ---- ARIA tab keyboard nav ----
   const onTablistKeyDown = (e: React.KeyboardEvent) => {
     const idx = TABS.findIndex((t) => t.id === tab)
     let next: number
@@ -87,171 +237,20 @@ export function Projects() {
     tabs?.[next]?.focus()
   }
 
-  // ---- Deck → spread (desktop, motion only) + filter Flip ----
-  useGSAP(
-    () => {
-      const root = rootRef.current
-      const grid = gridRef.current
-      if (!root || !grid) return
+  /**
+   * Track content: [prevClone] + slides + [nextClone].
+   * Track transform = translateX(-(index+1) * 100%).
+   * When wrapping: instead of snapping, translate to the clone one past the
+   * end (dir=next) or one before the start (dir=prev), then after the
+   * transition, disable the transition and snap back to the real position.
+   */
+  const prevClone = count > 1 ? visible[count - 1] : null
+  const nextClone = count > 1 ? visible[0] : null
 
-      // Mobile / reduced motion: static grid, batch reveal (once each).
-      if (reducedMotion || isMobile) {
-        const cards = grid.querySelectorAll('[data-project-card]')
-        gsap.set(cards, { clearProps: 'all' })
-        if (!reducedMotion) {
-          gsap.set(cards, { y: 30, opacity: 0 })
-          ScrollTrigger.batch(cards, {
-            start: 'top 88%',
-            once: true,
-            onEnter: (batch) =>
-              gsap.to(batch, {
-                y: 0,
-                opacity: 1,
-                duration: 0.55,
-                stagger: 0.06,
-                ease: 'power3.out',
-                overwrite: true,
-              }),
-          })
-        }
-        return
-      }
-
-      const mm = gsap.matchMedia()
-      mm.add('(min-width: 769px) and (prefers-reduced-motion: no-preference)', () => {
-        const cards = gsap.utils.toArray<HTMLElement>('[data-project-card]', grid)
-        if (!cards.length) return
-
-        // Deck state: stack cards; the grid keeps a fixed min-height matching
-        // its spread size so the layout around the pin never collapses.
-        const deckOn = () => {
-          grid.classList.add('is-decking')
-          cards.forEach((card, i) => {
-            card.classList.add('is-deck')
-            card.style.setProperty('--i', String(i))
-          })
-        }
-        const deckOff = () => {
-          grid.classList.remove('is-decking')
-          cards.forEach((card) => card.classList.remove('is-deck'))
-        }
-        // Measure the SPREAD height first, then deck with that height locked
-        // in — the pin spacer is computed from the decked layout, so it must
-        // reserve the grid's final size or the sections below get overlapped.
-        const spreadHeight = grid.scrollHeight
-        const lockHeight = () => {
-          grid.style.height = `${spreadHeight}px`
-        }
-        const unlockHeight = () => {
-          grid.style.height = ''
-        }
-        deckOn()
-        lockHeight()
-
-        let flipToGrid: gsap.core.Timeline | null = null
-        let spreadDone = false
-
-        // --- Pin + scrub deck → grid ---
-        const st = ScrollTrigger.create({
-          trigger: root,
-          start: 'top top',
-          end: '+=120%',
-          pin: true,
-          scrub: 0.8,
-          // Recompute on refresh: re-deck only while not yet spread
-          // (re-decking after the spread would collapse the grid again).
-          onRefreshInit: () => {
-            if (!spreadDone) deckOn()
-          },
-          onUpdate: (self) => {
-            const p = self.progress
-            if (p > 0 && !flipToGrid) {
-              // Record the deck state NOW (cards are stacked), then un-deck
-              // and let Flip tween each card to its grid spot.
-              const deckState = Flip.getState(cards, { props: 'opacity,transform' })
-              deckOff()
-              flipToGrid = Flip.from(deckState, {
-                absolute: true,
-                scale: true,
-                stagger: { amount: 0.6, from: 'start' },
-                ease: 'power3.inOut',
-                paused: true,
-                immediateRender: false,
-              })
-            }
-            if (flipToGrid) {
-              flipToGrid.progress(p)
-              const done = p >= 1
-              if (done !== spreadDone) {
-                spreadDone = done
-                if (done) {
-                  // Kill the Flip, clear inline props and unlock the height so
-                  // the cards return to normal grid flow.
-                  flipToGrid.kill()
-                  flipToGrid = null
-                  unlockHeight()
-                  gsap.set(cards, { clearProps: 'all' })
-                }
-                setSpread(done)
-              }
-            }
-          },
-          onLeaveBack: () => {
-            // re-stack when scrolling back above the pin start
-            if (flipToGrid) {
-              flipToGrid.kill()
-              flipToGrid = null
-            }
-            spreadDone = false
-            setSpread(false)
-            deckOn()
-            lockHeight()
-          },
-        })
-
-        // --- Filtering (second Flip, only after spread completes) ---
-        return () => {
-          st.kill()
-          flipToGrid?.kill()
-        }
-      })
-
-      return () => mm.revert()
-    },
-    { scope: rootRef, dependencies: [reducedMotion, isMobile] },
-  )
-
-  // ---- Filter Flip (runs when tab changes while spread) ----
-  const prevCardsRef = useRef<HTMLElement[]>([])
-  useGSAP(
-    () => {
-      const grid = gridRef.current
-      if (!grid || !spread || reducedMotion || isMobile) {
-        prevCardsRef.current = []
-        return
-      }
-      const current = gsap.utils.toArray<HTMLElement>('[data-project-card]', grid)
-      if (!prevCardsRef.current.length) {
-        prevCardsRef.current = current
-        return
-      }
-      const state = Flip.getState(current.concat(prevCardsRef.current), {
-        props: 'opacity,transform',
-      })
-      // Cards staying in: glide; leaving: fade/scale out; entering: fade in.
-      Flip.from(state, {
-        absolute: true,
-        scale: true,
-        duration: 0.55,
-        ease: 'power3.inOut',
-        stagger: 0.04,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4 }),
-        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.92, duration: 0.3 }),
-      })
-      prevCardsRef.current = current
-    },
-    { scope: rootRef, dependencies: [tab, spread] },
-  )
+  const trackOffset = (index + 1) * -100 // base position (with the clone slot)
+  let transform = `translateX(${trackOffset}%)`
+  if (wrapping === 'next') transform = `translateX(${(count + 1) * -100}%)`
+  if (wrapping === 'prev') transform = 'translateX(0%)'
 
   return (
     <section ref={rootRef} id="projects" className="relative py-24">
@@ -263,13 +262,13 @@ export function Projects() {
           </span>
         </h2>
 
-        {/* ARIA tabs (active only after spread on desktop-motion) */}
+        {/* ARIA tabs */}
         <div
           ref={tablistRef}
           role="tablist"
           aria-label="Project categories"
           onKeyDown={onTablistKeyDown}
-          className="relative mb-10 flex w-fit max-w-full gap-1 overflow-x-auto rounded-pill border border-line bg-surface p-1"
+          className="relative mb-10 flex w-fit max-w-full gap-1 overflow-x-auto rounded-pill border-line bg-surface p-1"
         >
           <span
             ref={pillRef}
@@ -285,8 +284,10 @@ export function Projects() {
               aria-controls={`panel-${t.id}`}
               data-tab={t.id}
               tabIndex={tab === t.id ? 0 : -1}
-              disabled={!spread && !reducedMotion && !isMobile}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                restartHold()
+                setTab(t.id)
+              }}
               className={`relative z-10 whitespace-nowrap rounded-pill px-4 py-2 font-body text-sm transition-colors ${tab === t.id ? 'text-bg' : 'text-text-muted hover:text-text'
                 }`}
             >
@@ -295,32 +296,114 @@ export function Projects() {
           ))}
         </div>
 
-        {/* Card grid / deck */}
+        {/* Carousel */}
         <div
           id={`panel-${tab}`}
           role="tabpanel"
           aria-labelledby={`tab-${tab}`}
-          ref={gridRef}
-          className="relative grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+          className="relative"
         >
-          {visible.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
+          <div className="relative mx-auto w-full max-w-xl">
+            <div
+              ref={viewportRef}
+              role="group"
+              aria-roledescription="carousel"
+              aria-label="Featured projects"
+              tabIndex={0}
+              onKeyDown={onCarouselKeyDown}
+              style={{ touchAction: 'pan-y' }}
+              className="overflow-hidden rounded-card"
+            >
+            <div
+              ref={trackRef}
+              onTransitionEnd={onTrackTransitionEnd}
+              className="flex"
+              style={{
+                transform,
+                transition: reducedMotion ? 'none' : `transform ${SLIDE_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`,
+              }}
+            >
+              {prevClone && (
+                <div className="w-full shrink-0 px-2 md:px-3" aria-hidden="true" inert>
+                  <ProjectCard project={prevClone} />
+                </div>
+              )}
+              {visible.map((p, i) => (
+                <div
+                  key={p.slug}
+                  className="w-full shrink-0 px-2 md:px-3"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${count}`}
+                  aria-hidden={i !== index}
+                  inert={i !== index || undefined}
+                >
+                  <ProjectCard project={p} />
+                </div>
+              ))}
+              {nextClone && (
+                <div className="w-full shrink-0 px-2 md:px-3" aria-hidden="true" inert>
+                  <ProjectCard project={nextClone} />
+                </div>
+              )}
+            </div>
+            </div>
+          </div>
+
+          {/* Prev / next controls */}
+          <div className="mt-6 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              aria-label="Previous project"
+              onClick={() => manual(-1)}
+              className="flex h-11 w-11 items-center justify-center rounded-pill border-line bg-surface text-text-muted transition-colors duration-300 hover:border-brand-green/50 hover:text-brand-green"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            {/* Slide position dots */}
+            <div className="flex items-center gap-2" role="presentation">
+              {visible.map((_, i) => (
+                <span
+                  key={i}
+                  aria-hidden
+                  className={`h-1.5 rounded-pill transition-all duration-300 ${i === index ? 'w-6 bg-brand-green' : 'w-1.5 bg-line'
+                    }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="Next project"
+              onClick={() => manual(1)}
+              className="flex h-11 w-11 items-center justify-center rounded-pill border-line bg-surface text-text-muted transition-colors duration-300 hover:border-brand-green/50 hover:text-brand-green"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Screen-reader status: which slide is active */}
+          <p className="sr-only" role="status" aria-live="polite">
+            Slide {index + 1} of {count}: {visible[index]?.title}
+          </p>
         </div>
 
-        {/* Also built — compact row, not part of the deck/tabs */}
+        {/* Also built — compact row below the carousel */}
         <div className="mt-14">
           <h3 className="font-mono text-xs uppercase tracking-widest text-text-muted">Also built</h3>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {ALSO_BUILT.map((p) => (
               <article
                 key={p.slug}
                 data-also-card
-                className="flex items-center gap-4 rounded-card border border-line bg-surface p-4"
+                className="flex items-center gap-4 rounded-card border-line bg-surface p-4"
               >
                 <span
                   aria-hidden
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-brand-teal/50 font-display text-sm font-bold text-brand-teal"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border-brand-teal/50 font-display text-sm font-bold text-brand-teal"
                 >
                   {p.title
                     .split(/\s+/)
@@ -330,14 +413,14 @@ export function Projects() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-sm font-semibold text-text">{p.title}</p>
-                  <p className="truncate text-xs text-text-muted">{p.oneLiner}</p>
+                  <p className="line-clamp-2 text-xs text-text-muted">{p.oneLiner}</p>
                 </div>
                 {p.githubUrl ? (
                   <a
                     href={p.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 rounded-pill border border-brand-green/50 px-3 py-1 font-body text-xs text-brand-green transition-colors hover:bg-brand-green hover:text-bg"
+                    className="shrink-0 rounded-pill border-brand-green/50 px-3 py-1 font-body text-xs text-brand-green transition-colors hover:bg-brand-green hover:text-bg"
                   >
                     GitHub ↗
                   </a>
@@ -347,7 +430,7 @@ export function Projects() {
                     tabIndex={0}
                     aria-disabled="true"
                     title="Coming soon"
-                    className="shrink-0 cursor-default rounded-pill border border-line px-3 py-1 font-body text-xs text-text-muted opacity-70"
+                    className="shrink-0 cursor-default rounded-pill border-line px-3 py-1 font-body text-xs text-text-muted opacity-70"
                   >
                     Know more →
                   </span>

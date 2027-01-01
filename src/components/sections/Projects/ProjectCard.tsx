@@ -2,7 +2,7 @@ import type { Project } from '../../../data/projects'
 
 const CAT_LABEL: Record<Project['category'], string> = {
   'core-iot': 'Core/IoT',
-  technical: 'Technical',
+  tech: 'Tech',
   analytical: 'Analytical',
   'also-built': 'Also built',
 }
@@ -20,6 +20,15 @@ const STATUS_STYLE: Record<Project['status'], string> = {
  * exists, else inert "Know more" (aria-disabled, "Coming soon" tooltip).
  */
 export function ProjectCard({ project }: { project: Project }) {
+  // Category accent token (Part 2 theming). Undefined for 'also-built' →
+  // the card stays neutral.
+  const ACCENT_VAR: Record<Project['category'], string | undefined> = {
+    'core-iot': 'var(--color-cat-core)',
+    tech: 'var(--color-cat-tech)',
+    analytical: 'var(--color-cat-analytical)',
+    'also-built': undefined,
+  }
+  const accentVar = ACCENT_VAR[project.category]
   const initials = project.title
     .split(/\s+/)
     .slice(0, 2)
@@ -32,7 +41,8 @@ export function ProjectCard({ project }: { project: Project }) {
     <article
       data-project-card
       data-category={project.category}
-      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors duration-300 hover:border-brand-green/40"
+      style={accentVar ? ({ '--cat-accent': accentVar } as React.CSSProperties) : undefined}
+      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors duration-300 hover:border-[color:var(--cat-accent,var(--color-brand-green))]/40"
     >
       {/* Gradient border sweep (transform-only, rotating conic pseudo-layer) */}
       <span
@@ -67,7 +77,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center gap-2">
-          <span className="rounded-pill border border-brand-teal/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-brand-teal">
+          <span className="rounded-pill border border-[color:var(--cat-accent,var(--color-brand-teal))]/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[color:var(--cat-accent,var(--color-brand-teal))]">
             {CAT_LABEL[project.category]}
           </span>
           <span
@@ -85,6 +95,14 @@ export function ProjectCard({ project }: { project: Project }) {
             <span className="rounded-pill bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-text-muted">
               {project.role}
             </span>
+            {project.extraChips?.map((c) => (
+              <span
+                key={c}
+                className="rounded-pill bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-text-muted"
+              >
+                {c}
+              </span>
+            ))}
             {project.outcome && (
               <span className="rounded-pill bg-brand-green/10 px-2.5 py-0.5 font-mono text-[10px] text-brand-green">
                 {project.outcome}

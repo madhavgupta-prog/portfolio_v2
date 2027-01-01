@@ -43,14 +43,20 @@ Removed in the fix-pass: PV Array Optimisation, FairShare, AI Engineer Journey n
 |---|---|---|---|---|---|---|---|
 | `heatwin` | Core/IoT | HEATWIN | Heat-exchanger digital twin with PID control and fault monitoring | Author · TBD | TBD | TBD | GitHub |
 | `breathguard` | Core/IoT | BreathGuard | Non-contact breathing & presence detection (24 GHz Doppler radar) for elderly monitoring and occluded-victim detection; analog amp + band-pass conditioning; FFT breathing-rate on ESP32; backend for real-time alerts | Author · Ongoing | FFT breathing rate | Python, Embedded C++ (ESP32), signal processing | Know more |
-| `ble-iot-monitoring` | Core/IoT | BLE Environmental Monitoring | Nicla Sense ME + Portenta H7 (BME688, BSEC); BLE broadcast with a 12-byte payload; Arduino IoT Cloud via MQTT; LTE Cat.4 for WiFi-independent use. IIT Ropar, Jun–Jul 2026 | Research intern · Done | **2 min → <10 s** | Arduino, BLE, MQTT, LTE | Know more |
 | `pv-array` | Core/IoT | PV Array Optimisation | 4×4 PV array in MATLAB/Simulink: TCT, Series-Parallel, Bridge-Link, Honeycomb under uniform and partial shading; blocking diodes replaced by a MOSFET-based approach to cut ~0.7 V conduction loss | **Team member** · Done | **158.5 W → 159.9 W** (ideal 160 W) | MATLAB, Simulink | Know more |
-| `fairshare` | Technical | FairShare (Trip Expense Tracker) | Graph-based debt simplification minimising settle-up transactions; dynamic groups, custom splits, live balances. Jul 2026–now | Author · Ongoing (moving to MERN) | Fewer transactions | React, TypeScript → MERN, OAuth | GitHub |
-| `control-smart-devices` | Technical | Control Smart Devices | Open-source smart-home platform (bundlab) | **Contributor** · Ongoing | — | KivyMD, FastAPI, PostgreSQL, MQTT, Docker, ESP32 | GitHub |
-| `ai-engineer-journey` | Technical | AI Engineer Journey | LLMs, RAG, agents, LangGraph, MCP; local models via Ollama | Author · Learning | — | Python, LangGraph, Ollama | GitHub |
+| `fairshare` | Tech | FairShare (Trip Expense Tracker) | Graph-based debt simplification minimising settle-up transactions; dynamic groups, custom splits, live balances. Jul 2026–now | Author · Ongoing (moving to MERN) | Fewer transactions | React, TypeScript → MERN, OAuth | GitHub |
+| `control-smart-devices` | Tech | Control Smart Devices | Open-source smart-home platform (bundlab) | **Contributor** · Ongoing · **Open-source contribution** | — | KivyMD, FastAPI, PostgreSQL, MQTT, Docker, ESP32 | GitHub |
+| `ai-engineer-journey` | Tech | AI Engineer Journey | Actively tracking and building along a self-directed AI engineering path: LLMs, RAG, agents, LangGraph, MCP; local models via Ollama. **Learning initiative — not a finished original product** | Learning initiative · Learning | — | Python, LangGraph, Ollama | GitHub |
 | `online-retail-analytics` | Analytical | Online Retail Analytics | Cleaned 1M+ row UK e-commerce data (Pandas); MySQL schema + queries (revenue by country, top products, monthly trends); RFM segmentation; Power BI dashboard | Author · Done | **1M+ rows · 5,800+ customers** | Python, MySQL, Power BI | GitHub |
 | `react-tut` | Also built | React Media Search | React media search app | Author | — | React | GitHub |
 | `portfolio-v1` | Also built | Portfolio v1 | First portfolio: HTML, CSS, JS, live style switcher, responsive, Vercel (Design'thon, Jul 2025) | Author · Done | Live theme switcher | HTML, CSS, JS | GitHub + Live **(URLs TBD)** |
+| `optimilk-colorimeter` | Also built (Core/IoT) | OptiMilk Colorimeter | Detects absorbance of a chemical sample placed in the optical path, using a TCS RGB sensor to measure the light reaching it | Author · Done | — | TCS RGB sensor, embedded | Know more (TBD) |
+
+Removed as a Projects card in v3.3: `ble-iot-monitoring` (BLE Environmental
+Monitoring, IIT Ropar internship project) — will be mentioned in the IIT Ropar
+Journey node's future "Know more" detail page instead. BreathGuard carries a
+"Team project" chip (same style as PV's) and Control Smart Devices an
+"Open-source contribution" chip.
 GitHub URLs: `github.com/madhavgupta-prog/<HEATWIN | Fairshare | ai-engineer-journey | online-retail-analytics | react-tut>`, `github.com/bundlab/control-smart-devices`.
 
 ## 6. Certificates (conveyor; newest first; 6 cards) [owner-corrected]

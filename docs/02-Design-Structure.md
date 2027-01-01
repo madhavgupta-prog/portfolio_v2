@@ -48,16 +48,31 @@ Layers: dark gradient + green glow → giant name → **avatar cut-out (transpar
 - Path is rebuilt from measured node positions on resize (`ResizeObserver` → `ScrollTrigger.refresh`).
 - Reduced motion: full path shown static, cards visible.
 
-## 5. Projects — Option A: deck → spread
-**Desktop (≥769px, motion allowed):**
-1. Section enters → heading + tabs fade in (tabs inactive).
-2. Cards sit as a **stacked deck** at centre (small offset/rotation per card via CSS vars, top card shows its cover/name).
-3. Section **pins**; scroll (≈120vh) scrubs a **Flip** from deck → grid (`absolute:true`, `scale:true`, stagger ≈ .6s total, `power3.inOut`). Scrolling back re-stacks.
-4. At spread = 100% the pin releases and tabs become active.
-5. **Filtering** (All · Core/IoT · Technical · Analytical) = Flip again: staying cards glide, others fade/scale out. Sliding gradient pill under the active tab.
-6. Hover: cover scale 1.06 + gradient border sweep + "View →" chip (no cursor-following effects).
-**Card:** cover (name-only placeholder), category badge, title, one-liner, chips (Role · Status · Outcome), stack tags, **button: GitHub if repo exists, else Know more (inert)**.
-**Mobile (simple, to be refined):** no pin/deck; vertical list of cards with batch reveal; horizontally scrollable tab pills; filter = plain fade. Reduced-motion: static grid.
+## 5. Projects — auto-advancing infinite carousel (v3.3 owner redesign)
+**Desktop (≥769px, motion allowed) AND mobile — same mechanics:**
+1. Cards sit in a **continuous auto-advancing carousel**: one card in view,
+   holding ~3 s, then smoothly sliding to the next; the sequence loops forever
+   (seamless via cloned edge slides).
+2. **User control:** prev/next arrow buttons, keyboard arrows (when the
+   carousel has focus) and touch swipe move manually; a manual action
+   **resets the autoplay timer**, which resumes after the hold period.
+3. **Category tabs** (All · Core/IoT · Tech · Analytical) filter which set of
+   cards is in the loop; switching tabs restarts the loop on the filtered set.
+4. **No pin, no Flip, no scroll-driven height** — the Projects/Certificates
+   overlap bug is structurally gone.
+5. Hover: cover scale 1.06 + gradient border sweep + "View →" chip (no
+   cursor-following effects). Reduced motion: no autoplay, arrows slide
+   instantly.
+**Card:** cover (name-only placeholder), category badge, title, one-liner,
+chips (Role · Status · Outcome · extra chips like "Team project" / "Open-source
+contribution"), stack tags, **button: GitHub if repo exists, else Know more
+(inert)**.
+**Category accent theming (v3.3):** each category has its own accent token
+(`--color-cat-core` blue · `--color-cat-tech` amber · `--color-cat-analytical`
+brand green) used on that category's cards (badge, border/glow accent, hover);
+the rest of the site palette is unchanged. "Also built" cards stay neutral.
+**Also built:** compact card row below the carousel (React Media Search,
+Portfolio v1, OptiMilk Colorimeter — not in the loop, neutral accent).
 Detail route `/projects/:slug` later.
 
 ## 5b. Certificates — endless conveyor [owner spec, Phase 7]
@@ -77,7 +92,7 @@ Detail route `/projects/:slug` later.
 
 ## 6. Other sections
 - **About:** giant translucent vertical "ABOUT" word on the left (~7% opacity, outline), scrub-highlighted paragraph (owner wording), skills/tools chips; **no stat chips, no section heading** (owner fix-pass).
-- **Get in Touch + Footer:** big gradient heading; two-column (intro + socials | form card). Form: RHF+Zod, inline errors, idle→submitting→success→error states (submit handler stubbed until backend is chosen). Footer: socials, closing line, visit/Like counters (stubbed localStorage until a backend is wired), © line.
+- **Get in Touch + Footer:** big gradient heading; two-column (intro + socials | form card). Form: RHF+Zod, inline errors, idle→submitting→success→error states (submit handler stubbed until backend is chosen). On scroll into the section the theme shifts dark → white (scrubbed CSS-var tween; reduced motion stays dark). **Footer: minimal — tagline, social links, © line. Visit/like counters were removed from the product (v3.3).**
 - **Music toggle:** floating bottom-left, animated bars when playing, muted by default.
 - **Scroll-to-top:** bottom-right.
 

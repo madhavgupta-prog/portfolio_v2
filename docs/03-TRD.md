@@ -26,7 +26,7 @@ src/
 ├─ animations/ easings.ts  scrubText.ts  flipFilter.ts
 ├─ data/       journey.ts  projects.ts  certificates.ts  socials.ts  skills.ts
 ├─ lib/        api.ts  webgl.ts (support check)  constants.ts
-├─ types/      journey.ts  project.ts   // category: 'core-iot' | 'technical' | 'analytical'
+├─ types/      journey.ts  project.ts   // category: 'core-iot' | 'tech' | 'analytical'
 ├─ context/    IntroContext.tsx  AudioContext.tsx
 └─ styles/     globals.css
 public/  audio/ (track added later)  avatar.webp  og-image  robots.txt  sitemap.xml
@@ -66,7 +66,7 @@ Skip link, focus rings, `aria-live` for form status, ARIA tabs for project categ
 
 ## 10. Data types (from the content pack)
 ```ts
-type Category = 'core-iot' | 'technical' | 'analytical' | 'also-built';
+type Category = 'core-iot' | 'tech' | 'analytical' | 'also-built';
 interface Project {
   slug: string; title: string; category: Category; oneLiner: string;
   role: 'Author' | 'Contributor'; status: 'Shipped' | 'Ongoing' | 'Learning' | 'TBD';
@@ -79,11 +79,22 @@ interface JourneyItem {
 }
 ```
 
-## 11. Deck → spread (Projects, desktop)
-- `gsap.matchMedia()`: `(min-width:769px) and (prefers-reduced-motion:no-preference)` → deck; otherwise simple list. Everything inside `useGSAP` / context so it reverts on breakpoint change.
-- Stacked state = CSS class `is-stacked` (cards absolutely positioned, per-index offset/rotate via CSS vars). Record `Flip.getState(cards)`, remove class, build `Flip.from(state,{absolute:true,scale:true,stagger:{amount:.6},ease:'power3.inOut',paused:true,immediateRender:false})`, attach to a pinned `ScrollTrigger` (`scrub:1`, `end:'+=120%'`).
-- Recompute state on `ScrollTrigger` `refreshInit` (resize). Tabs/filter Flip is enabled only after spread progress = 1, so the two Flips never overlap.
-- Mobile/reduced-motion: no pin; `ScrollTrigger.batch` reveal; filter = opacity/height transition.
+## 11. Projects — auto-advancing infinite carousel (v3.3 owner redesign,
+replacing the deck→spread Flip)
+- One card in view; autoplay advances one slide every ~3 s (HOLD_MS);
+  seamless loop via cloned edge slides + snap-back on transitionend.
+- Manual controls: prev/next buttons, keyboard arrows (carousel focus),
+  touch swipe (pointer events, horizontal-intent threshold). A manual action
+  pauses autoplay and restarts its timer (resumes after HOLD + SLIDE ms).
+- Tabs (All · Core/IoT · Tech · Analytical) filter the card set; switching
+  tabs resets to the first card of the filtered set.
+- No pin, no ScrollTrigger, no Flip in this section anymore (Flip import
+  removed) — the Projects/Certificates overlap bug is structurally gone.
+- Reduced motion: no autoplay; arrows jump instantly (transition: none).
+- Category accents: `--color-cat-core` (#4fc3f7 cyan-blue),
+  `--color-cat-tech` (#ffd54f amber), `--color-cat-analytical` (brand green);
+  cards read them via `--cat-accent` (badge, hover border). 'Also built'
+  cards stay neutral.
 
 ## 12. Certificates slider
 - GSAP's official `horizontalLoop` helper pattern ported to TS (`horizontalLoop.ts`), + `Draggable` (+ Inertia) for drag; `loop.next()/previous()` for arrows/autoplay; `onChange(el, i)` drives `CertCaption`.

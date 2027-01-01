@@ -1,5 +1,10 @@
-/** Project — TRD §13 shape. Facts from Content §5 only; nothing invented. */
-export type Category = 'core-iot' | 'technical' | 'analytical' | 'also-built'
+/**
+ * Project — TRD §13 shape. Facts from Content §5 only; nothing invented.
+ * Categories: 'core-iot' (blue accent) · 'tech' (amber accent) · 'analytical'
+ * (brand green accent) · 'also-built' (neutral). Accent tokens live in
+ * globals.css (--color-cat-core / --color-cat-tech / --color-cat-analytical).
+ */
+export type Category = 'core-iot' | 'tech' | 'analytical' | 'also-built'
 
 export interface Project {
   slug: string
@@ -13,12 +18,17 @@ export interface Project {
   githubUrl?: string
   liveUrl?: string
   featured: boolean
+  /**
+   * Optional chips rendered beside the role chip (e.g. "Team project",
+   * "Open-source contribution"). Kept free-form so wording stays exact.
+   */
+  extraChips?: string[]
 }
 
 /**
  * One-liners: shortened from the Content §5 facts (≤ ~110 chars), no start
- * dates/periods (status chip only), LTE module never named ("LTE Cat.4" only),
- * PV = "Team project" chip with no teammate names.
+ * dates/periods (status chip only), LTE module never named, PV and BreathGuard
+ * = "Team project" chips with no teammate names.
  */
 export const PROJECTS: Project[] = [
   {
@@ -41,19 +51,8 @@ export const PROJECTS: Project[] = [
     role: 'Author',
     status: 'Ongoing',
     outcome: 'FFT breathing rate',
+    extraChips: ['Team project'],
     stack: ['Python', 'Embedded C++ (ESP32)', 'Signal processing'],
-    featured: true,
-  },
-  {
-    slug: 'ble-iot-monitoring',
-    title: 'BLE Environmental Monitoring',
-    category: 'core-iot',
-    oneLiner:
-      'Nicla Sense ME + Portenta H7 environmental monitoring; BLE broadcast → Arduino IoT Cloud via MQTT; LTE Cat.4.',
-    role: 'Research intern',
-    status: 'Done',
-    outcome: '2 min → <10 s',
-    stack: ['Arduino', 'BLE', 'MQTT', 'LTE'],
     featured: true,
   },
   {
@@ -71,7 +70,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'fairshare',
     title: 'FairShare',
-    category: 'technical',
+    category: 'tech',
     oneLiner:
       'Trip expense tracker: graph-based debt simplification minimising settle-up transactions; dynamic groups, live balances.',
     role: 'Author',
@@ -84,10 +83,11 @@ export const PROJECTS: Project[] = [
   {
     slug: 'control-smart-devices',
     title: 'Control Smart Devices',
-    category: 'technical',
+    category: 'tech',
     oneLiner: 'Open-source smart-home platform (bundlab).',
     role: 'Contributor',
     status: 'Ongoing',
+    extraChips: ['Open-source contribution'],
     stack: ['KivyMD', 'FastAPI', 'PostgreSQL', 'MQTT', 'Docker', 'ESP32'],
     githubUrl: 'https://github.com/bundlab/control-smart-devices',
     featured: true,
@@ -95,9 +95,10 @@ export const PROJECTS: Project[] = [
   {
     slug: 'ai-engineer-journey',
     title: 'AI Engineer Journey',
-    category: 'technical',
-    oneLiner: 'LLMs, RAG, agents, LangGraph, MCP; local models via Ollama.',
-    role: 'Author',
+    category: 'tech',
+    oneLiner:
+      'Actively tracking and building along a self-directed AI engineering path: LLMs, RAG, agents, LangGraph, MCP, local models via Ollama.',
+    role: 'Learning initiative',
     status: 'Learning',
     stack: ['Python', 'LangGraph', 'Ollama'],
     githubUrl: 'https://github.com/madhavgupta-prog/ai-engineer-journey',
@@ -136,6 +137,17 @@ export const PROJECTS: Project[] = [
     status: 'Done',
     outcome: 'Live theme switcher',
     stack: ['HTML', 'CSS', 'JS'],
+    featured: false,
+  },
+  {
+    slug: 'optimilk-colorimeter',
+    title: 'OptiMilk Colorimeter',
+    category: 'core-iot',
+    oneLiner:
+      'Detects absorbance of a chemical sample in the optical path using a TCS RGB sensor to measure the light reaching it.',
+    role: 'Author',
+    status: 'Done',
+    stack: ['TCS RGB sensor', 'Embedded C++'],
     featured: false,
   },
 ]

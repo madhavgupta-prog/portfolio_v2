@@ -14,6 +14,12 @@
   --color-text: #f2f7f5;
   --color-text-muted: #9db3ad;
 
+  /* Category accents (Part 2 theming) — used on that category's project cards
+     (badge colour, border/glow accent, hover state) via --cat-accent. */
+  --color-cat-core: #4fc3f7; /* clean cyan-blue for Core/IoT */
+  --color-cat-tech: #ffd54f; /* warm amber for Tech */
+  --color-cat-analytical: var(--color-brand-green); /* brand green, unchanged */
+
   --font-display: 'Sora', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -45,24 +51,6 @@ body.intro-lock {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Projects deck state: cards stack at the centre of the pinned viewport; the
-   grid keeps its height via aspect-ratio padding while cards are absolute. */
-#projects [role=tabpanel].is-decking {
-  min-height: 72vh;
-}
-[data-project-card].is-deck {
-  --i: 0;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(420px, 86%);
-  transform:
-    translate(calc(-50% + var(--i) * 14px), calc(-50% + var(--i) * -10px))
-    rotate(calc(var(--i) * 2.2deg))
-    scale(calc(1 - var(--i) * 0.035));
-  z-index: calc(10 - var(--i));
 }
 
 @keyframes sweep {

@@ -69,6 +69,38 @@ export function Contact() {
   const reducedMotion = useReducedMotion()
   const rootRef = useRef<HTMLElement>(null)
 
+  // ---- Scroll-driven dark → white theme shift (Part 3) ----
+  // Tweening CSS custom properties on the section (registered with GSAP's
+  // CSSPlugin) so every descendant reading them re-resolves each frame — a
+  // single scrubbed tween flips the whole palette smoothly.
+  useGSAP(
+    () => {
+      const root = rootRef.current
+      if (!root) return
+      if (reducedMotion) {
+        // Reduced motion: stay dark (consistent with the rest of the site) —
+        // no flash/flicker, never switches.
+        return
+      }
+      gsap.set(root, { '--ct-bg': '#040b0a' })
+      gsap.to(root, {
+        '--ct-bg': '#f6faf8',
+        '--ct-surface': '#ffffff',
+        '--ct-text': '#0b1f1a',
+        '--ct-text-muted': '#47645c',
+        '--ct-line': 'rgba(6, 32, 26, 0.14)',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root,
+          start: 'top 80%',
+          end: 'top 30%',
+          scrub: 0.6,
+        },
+      })
+    },
+    { scope: rootRef, dependencies: [reducedMotion] },
+  )
+
   useGSAP(
     () => {
       if (reducedMotion) return
@@ -93,7 +125,16 @@ export function Contact() {
   )
 
   return (
-    <section ref={rootRef} id="contact" className="py-24">
+    <section
+      ref={rootRef}
+      id="contact"
+      data-theme-shift
+      className="rounded-none py-24"
+      style={{
+        backgroundColor: 'var(--ct-bg, var(--color-bg))',
+        color: 'var(--ct-text, var(--color-text))',
+      }}
+    >
       <div className="mx-auto max-w-6xl px-4">
         <h2 data-contact-el className="mb-14 max-w-4xl font-display font-bold leading-[1.05] text-[clamp(2.5rem,1.4rem+4.4vw,4.5rem)]">
           Get in{' '}
@@ -106,10 +147,10 @@ export function Contact() {
           {/* Left: details + socials (no phone anywhere) */}
           <div className="flex flex-col gap-8">
             <div data-contact-el>
-              <h3 className="font-display text-xl font-semibold text-text">
+              <h3 className="font-display text-xl font-semibold" style={{ color: 'var(--ct-text, var(--color-text))' }}>
                 Let's build something together
               </h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-text-muted">
+              <p className="mt-3 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--ct-text-muted, var(--color-text-muted))' }}>
                 Open to internships, open-source collaborations and interesting
                 problems across IoT, full-stack and AI. The fastest way to reach
                 me is email or any of the links below.
@@ -123,9 +164,13 @@ export function Contact() {
                   href={l.href}
                   target={l.href.startsWith('http') ? '_blank' : undefined}
                   rel={l.href.startsWith('http') ? 'noreferrer' : undefined}
-                  className="group flex w-fit items-center gap-3 font-body text-sm text-text-muted transition-colors duration-300 hover:text-brand-mint"
+                  className="group flex w-fit items-center gap-3 font-body text-sm transition-colors duration-300 hover:text-brand-green"
+                  style={{ color: 'var(--ct-text-muted, var(--color-text-muted))' }}
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-pill border border-line transition-colors duration-300 group-hover:border-brand-green/50 group-hover:text-brand-green">
+                  <span
+                    className="flex h-9 w-9 items-center justify-center rounded-pill border transition-colors duration-300 group-hover:border-brand-green/60 group-hover:text-brand-green"
+                    style={{ borderColor: 'var(--ct-line, var(--color-line))' }}
+                  >
                     <SocialIcon name={l.label} />
                   </span>
                   <span className="group-hover:underline">{l.label}</span>
@@ -135,7 +180,14 @@ export function Contact() {
           </div>
 
           {/* Right: the form */}
-          <div data-contact-el className="rounded-card border border-line bg-surface p-6 md:p-8">
+          <div
+            data-contact-el
+            className="rounded-card border p-6 md:p-8"
+            style={{
+              backgroundColor: 'var(--ct-surface, var(--color-surface))',
+              borderColor: 'var(--ct-line, var(--color-line))',
+            }}
+          >
             <ContactForm />
           </div>
         </div>

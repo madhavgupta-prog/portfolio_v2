@@ -107,6 +107,14 @@ export function Journey() {
       let total = 0
       let rootHeight = 0
       let revealedCount = 0
+      // Dense lookup table (built once per layout): sampleY[i] is the path
+      // point's y at length i/N*total. The stair/rail paths are monotone in y
+      // (they only ever go down or flat), so a binary search over this table
+      // replaces the per-frame 300-step getPointAtLength walk — that walk was
+      // the main cost in the scrub handler and the source of the stepped,
+      // jerky feel (frame budget blown on scroll frames).
+      const N = 720
+      const sampleY = new Float32Array(N + 1)
       // Y-mapping: scroll progress p ∈ [0,1] maps to the path length whose
       // point sits at viewport-line y(p) (fixed ~60% line). The long flat
       // horizontal steps therefore consume length quickly near the same line
@@ -139,6 +147,13 @@ export function Journey() {
         total = main.getTotalLength()
         main.style.strokeDasharray = `${total}`
         main.style.strokeDashoffset = `${total}`
+
+        // Build the y-lookup table once per layout (720 samples — cheap,
+        // one-time; per-frame work becomes a binary search with zero
+        // getPointAtLength calls except the single head-dot lookup).
+        for (let i = 0; i <= N; i++) {
+          sampleY[i] = main.getPointAtLength((i / N) * total).y
+        }
 
         // Bending trail: dasharray = [window, total] so a ~100px segment
         // slides along the path with the offset; it bends at corners for free.
@@ -194,17 +209,17 @@ export function Journey() {
         // cards reveal one per scroll band, in order.
         const rowsTop = rows.getBoundingClientRect().top
         const lineY = window.innerHeight * LINE - rowsTop // section-space y of the line
-        const lineYClamped = Math.min(Math.max(lineY, 0), rootHeight)
-        // Walk lengths to find the point at/below the line (advance head).
-        let target = 0
-        const steps = 300
-        for (let i = 0; i <= steps; i++) {
-          const len = (i / steps) * total
-          const pt = main.getPointAtLength(len)
-          if (pt.y <= lineYClamped + LINE_PX) target = len
-          else break
+        const lineYClamped = Math.min(Math.max(lineY, 0), rootHeight) + LINE_PX
+        // Binary search the lookup table: largest sample with y <= line.
+        // (sampleY is non-decreasing — the path never goes back up.)
+        let lo = 0
+        let hi = N
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1
+          if (sampleY[mid] <= lineYClamped) lo = mid
+          else hi = mid - 1
         }
-        const p = target / total
+        const p = lo / N // mapped length fraction (samples span [0, total])
         placeTrail(p)
         let count = 0
         for (const f of fractions) if (f <= p + 0.002) count++
@@ -223,7 +238,10 @@ export function Journey() {
           trigger: rows,
           start: 'top 70%',
           end: 'bottom 60%',
-          scrub: 0.6,
+          // Longer scrub window = more interpolation frames between scroll
+          // events; combined with the O(log n) onUpdate this reads as one
+          // continuous glide instead of visible scroll-tick steps.
+          scrub: 1,
           onUpdate: () => onScrub(),
           onRefresh: () => onScrub(),
         })

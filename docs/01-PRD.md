@@ -32,11 +32,14 @@ Professional stair/zig-zag timeline: *what you did and when*. A glowing line tra
 Each card is a mini case study with criteria chips (**Problem · Role · Stack · Outcome · Status**). **Button rule:** GitHub link exists → "GitHub" button, otherwise → "Know more" (non-working for now). Cover = name-only placeholder until images arrive.
 | Category | Projects |
 |---|---|
-| **Core / IoT** | HEATWIN, BreathGuard, BLE Environmental Monitoring (IIT Ropar), PV Array Optimisation |
-| **Technical** | FairShare, Control Smart Devices (contributor), AI Engineer Journey |
+| **Core / IoT** | HEATWIN, BreathGuard, PV Array Optimisation |
+| **Tech** | FairShare, Control Smart Devices (contributor), AI Engineer Journey |
 | **Analytical** | Online Retail Analytics |
-| Also built | React Media Search, Portfolio v1 (HTML/CSS/JS) |
-Animation: **Option A — deck → spread** on desktop; **simple stacked list on mobile** (arranged properly later). Full data in **04-Content**.
+| Also built | React Media Search, Portfolio v1 (HTML/CSS/JS), OptiMilk Colorimeter |
+Animation: **auto-advancing infinite carousel** (v3.3 owner redesign; arrows +
+swipe + autoplay) on desktop and mobile; BLE Environmental Monitoring was
+removed as a Projects card (v3.3) — it will live in the IIT Ropar Journey
+node's future detail page instead. Full data in **04-Content**.
 
 ## 5b. Certificates
 Cards in an **infinite GSAP slider**; a caption under the slider (title · issuer · date · type) **changes with the active card**. Autoplay + drag/arrows/keyboard; pauses on hover/focus/off-screen. Mobile: swipe with scroll-snap. 6 items now (Three-Tier Deployment, Frontend Design'thon, Git & GitHub Bootcamp, RAG Chatbot with Python, MATLAB Onramp, SQL).
@@ -52,7 +55,7 @@ Cards in an **infinite GSAP slider**; a caption under the slider (title · issue
 | Projects | Deck→spread intro (desktop), tabs → Flip filter → cards; GitHub / Know-more button; detail route later |
 | Certificates | Infinite card slider + changing caption |
 | Contact | Validated form → real delivery, success/error states |
-| Footer | Nav, socials, visit counter + persisted Like |
+| Footer | Socials + tagline + © line (visit/like counters removed in v3.3) |
 | Music | Toggle (muted by default, starts only after a click, remembers choice) |
 
 ## 7. Non-functional

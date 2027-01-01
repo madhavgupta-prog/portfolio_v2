@@ -47,7 +47,7 @@ export function ContactForm() {
   }
 
   const inputCls = (hasError: boolean) =>
-    `w-full rounded-xl border bg-bg px-4 py-3 font-body text-sm text-text placeholder:text-text-muted/60 transition-colors focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-brand-green/50 ${hasError ? 'border-red-400/60' : 'border-line focus:border-brand-green/50'
+    `w-full rounded-xl border px-4 py-3 font-body text-sm placeholder:text-[color:var(--ct-text-muted,var(--color-text-muted))]/60 transition-colors focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-brand-green/50 ${hasError ? 'border-red-400/60' : 'focus:border-brand-green/50'
     }`
 
   return (
@@ -55,29 +55,53 @@ export function ContactForm() {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       className="flex flex-col gap-4"
+      style={{ color: 'var(--ct-text, var(--color-text))' }}
       aria-describedby="contact-status"
     >
       <div>
-        <label htmlFor="cf-name" className="mb-1.5 block font-mono text-xs uppercase tracking-widest text-text-muted">
+        <label htmlFor="cf-name" className="mb-1.5 block font-mono text-xs uppercase tracking-widest" style={{ color: 'var(--ct-text-muted, var(--color-text-muted))' }}>
           Name
         </label>
-        <input id="cf-name" type="text" autoComplete="name" {...register('name')} className={inputCls(!!errors.name)} aria-invalid={!!errors.name} />
+        <input
+          id="cf-name"
+          type="text"
+          autoComplete="name"
+          {...register('name')}
+          className={inputCls(!!errors.name)}
+          aria-invalid={!!errors.name}
+          style={{ backgroundColor: 'var(--ct-bg, var(--color-bg))', borderColor: 'var(--ct-line, var(--color-line))', color: 'var(--ct-text, var(--color-text))' }}
+        />
         {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="cf-email" className="mb-1.5 block font-mono text-xs uppercase tracking-widest text-text-muted">
+        <label htmlFor="cf-email" className="mb-1.5 block font-mono text-xs uppercase tracking-widest" style={{ color: 'var(--ct-text-muted, var(--color-text-muted))' }}>
           Email
         </label>
-        <input id="cf-email" type="email" autoComplete="email" {...register('email')} className={inputCls(!!errors.email)} aria-invalid={!!errors.email} />
+        <input
+          id="cf-email"
+          type="email"
+          autoComplete="email"
+          {...register('email')}
+          className={inputCls(!!errors.email)}
+          aria-invalid={!!errors.email}
+          style={{ backgroundColor: 'var(--ct-bg, var(--color-bg))', borderColor: 'var(--ct-line, var(--color-line))', color: 'var(--ct-text, var(--color-text))' }}
+        />
         {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="cf-message" className="mb-1.5 block font-mono text-xs uppercase tracking-widest text-text-muted">
+        <label htmlFor="cf-message" className="mb-1.5 block font-mono text-xs uppercase tracking-widest" style={{ color: 'var(--ct-text-muted, var(--color-text-muted))' }}>
           Message
         </label>
-        <textarea id="cf-message" rows={5} {...register('message')} className={`${inputCls(!!errors.message)} resize-y`} aria-invalid={!!errors.message} />
+        <textarea
+          id="cf-message"
+          rows={5}
+          {...register('message')}
+          className={`${inputCls(!!errors.message)} resize-y`}
+          aria-invalid={!!errors.message}
+          style={{ backgroundColor: 'var(--ct-bg, var(--color-bg))', borderColor: 'var(--ct-line, var(--color-line))', color: 'var(--ct-text, var(--color-text))' }}
+        />
         {errors.message && <p className="mt-1 text-xs text-red-400">{errors.message.message}</p>}
       </div>
 
@@ -101,7 +125,9 @@ export function ContactForm() {
 
       <p id="contact-status" role="status" aria-live="polite" className="min-h-5 text-sm">
         {status === 'success' && (
-          <span className="text-brand-green">Message sent — thank you! I’ll get back to you soon.</span>
+          <span className="font-medium" style={{ color: 'var(--ct-text, var(--color-text))' }}>
+            ✓ Message sent — thank you! I’ll get back to you soon.
+          </span>
         )}
         {status === 'error' && (
           <span className="text-red-400">
