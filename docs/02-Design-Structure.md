@@ -77,7 +77,7 @@ Detail route `/projects/:slug` later.
 
 ## 6. Other sections
 - **About:** giant translucent vertical "ABOUT" word on the left (~7% opacity, outline), scrub-highlighted paragraph (owner wording), skills/tools chips; **no stat chips, no section heading** (owner fix-pass).
-- **Get in Touch + Footer:** two-column heading/details | form card; footer with nav, socials, visits/Like, large outline wordmark.
+- **Get in Touch + Footer:** big gradient heading; two-column (intro + socials | form card). Form: RHF+Zod, inline errors, idle→submitting→success→error states (submit handler stubbed until backend is chosen). Footer: socials, closing line, visit/Like counters (stubbed localStorage until a backend is wired), © line.
 - **Music toggle:** floating bottom-left, animated bars when playing, muted by default.
 - **Scroll-to-top:** bottom-right.
 

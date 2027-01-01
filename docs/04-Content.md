@@ -8,6 +8,7 @@ Sources: 3 resumes, GitHub README, LinkedIn profile PDF + 3 posts + 1 repost, Jo
 - Links: LinkedIn `https://www.linkedin.com/in/madhav-gupta-435804354` · GitHub `https://github.com/madhavgupta-prog` · LeetCode `https://leetcode.com/u/madhavg_9988/` · Instagram `https://instagram.com/iz.madhav_gupta` · Email `madhavg.ic.24@nitj.ac.in` · (Code360 / CodeChef: profile links TBD)
 - **Phone: not shown anywhere on the site.** CGPA: not shown. Location: Punjab, India.
 - Resume button: **exists** — hero primary CTA "Resume" → `public/resume.pdf` (owner places the file), opens in a new tab.
+- Contact form fields: Name · Email · Message. Socials: GitHub, LinkedIn, LeetCode, Instagram, Email (no phone).
 
 ## 2. About [owner-approved fix-pass]
 > Hi, I'm **Madhav**, an **Instrumentation & Control Engineering** student at NIT Jalandhar. **Constantly learning, constantly improving** — I embrace new ideas and turn them into **actionable outcomes**.
@@ -61,7 +62,8 @@ GitHub URLs: `github.com/madhavgupta-prog/<HEATWIN | Fairshare | ai-engineer-jou
 | Build RAG Chatbot with Python | LetsUpgrade | May 2025 | Certificate |
 | MATLAB Onramp | MathWorks | 2025 | Certificate |
 | SQL | TBD | TBD | Certificate |
-Images: `/certificates/<slugified-title>.png` (owner places files; placeholder rendered until then). Credential links: later phase.
+Images: `/certificates/` (owner's real filenames: Github_Actions, Design_thon, Git, SQL_Hackerank; RAG Chatbot + MATLAB intentionally image-less for now — placeholders). Credential links: later phase.
+**Cards display image only** (owner: no on-card captions for now; info lives in an sr-only list).
 
 ## 7. Decisions recorded
 No "Top 10" claim anywhere (no proof) — only "competed" · PV = team project (same as resume project) · Portfolio v1 = placeholder card, data later · Certificates: all images/links to be supplied together later · Phone hidden · CGPA hidden · LeetCode 250+ · LTE model omitted · "BreathGuard" spelling · FairShare stack "React, TypeScript → MERN" · now 3rd year · class 11 not shown, only Lakshya coaching.

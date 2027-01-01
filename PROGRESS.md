@@ -15,7 +15,7 @@
 | 5. Journey trace (10 nodes) | ✅ done (this commit) | Staircase SVG between alternating edges, scrubbed draw, mint head dot, node pulses + card reveals, ghost path, resize/font rebuild, reduced-motion static, inert "Know more". |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ✅ done (this commit) | Option A deck→spread pin Flip, ARIA tabs + sliding gradient pill, filter Flip, placeholder covers, button rule, hover effects, mobile list + batch reveal. |
 | 7. Certificates slider | ✅ done (this commit) | Endless conveyor: constant-speed infinite loop (2 copies, modulo wrap), captions on-card, no interaction, off-screen/tab-hidden pause, reduced-motion static grid, sr-only list. |
-| 8. Contact + backend | ⬜ | |
+| 8. Contact + backend | ✅ form done (this commit); backend STUBBED — open question | RHF+Zod validated form (name/email/message), full state machine, socials, no phone. |
 | 9. Footer counters + music | ⬜ | |
 | 10. Perf/a11y pass | ⬜ | |
 
@@ -109,7 +109,34 @@ Also: close the tab or clear sessionStorage to replay.
   what the owner saw is environmental: Vite dev-server restarts and Edge's
   sleeping-tabs discarding reload the page by themselves.
 
+## Phase 8 notes
+- **Contact** (`Contact.tsx` + `ContactForm.tsx`): React Hook Form + Zod
+  (name ≥2, valid email, message ≥10), inline errors, `mode: 'onChange'` so
+  the submit button enables the moment the form is valid (disabled while
+  invalid or submitting), states idle → submitting (spinner) → success
+  (message + form cleared) → error (retry message); `aria-live` status.
+  Layout: big gradient heading "Get in touch", left column intro + socials
+  (hero-rail icon style, 5 links, NO phone), right column form card.
+  **SUBMIT HANDLER IS A STUB** — TRD §2 lists Formspree/EmailJS/serverless
+  without a confirmed choice; payload is logged and success simulated.
+  → OPEN QUESTION: pick and wire the real backend.
+- **Footer** (`Footer.tsx`): socials (text links), closing line, visit + like
+  counters and © line. **COUNTERS ARE STUBBED** — localStorage only
+  (visit once per sessionStorage, like once per browser); NOT persisted
+  server-side. TRD §2's Supabase (atomic RPC) is not wired.
+  → OPEN QUESTION: wire Supabase or another backend in Phase 10.
+- Scroll-to-top: already global (bottom-right, from Phase 1) — untouched.
+- Music toggle: existing muted-by-default "track coming soon" toggle kept
+  as-is (its final position is still open — see questions).
+- Initial JS **201.2 KB gz** (RHF + Zod + resolvers added ~42 KB; budget 250).
+
 ## Phase 7 notes
+
+**Owner follow-ups (Phase 7 answers):** certificate cards show IMAGE ONLY —
+all on-card text (title/issuer/date/TBD) removed; certificate info lives in
+the sr-only list. RAG Chatbot + MATLAB Onramp keep gradient placeholders (no
+files, per owner). `IIT Ropar.png` and `Portenta_kit.png` kept as future
+assets; `ICAT.png` deleted. SQL issuer/date question withdrawn.
 - `src/data/certificates.ts` — `Certificate` type + 6 entries from Content §6
   (owner-corrected: "Certificate of Participation, Frontend Design'thon"; SQL
   issuer/date = TBD). **Image wiring uses the owner's real filenames** in
