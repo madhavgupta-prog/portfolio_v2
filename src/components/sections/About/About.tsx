@@ -115,19 +115,23 @@ export function About() {
   )
 
   return (
-    <section ref={rootRef} id="about" className="relative mx-auto max-w-5xl overflow-hidden px-4 py-24">
-      {/* Giant translucent vertical ABOUT word, behind the content (aria-hidden). */}
+    <section ref={rootRef} id="about" className="relative py-24">
+      {/* Giant translucent vertical ABOUT word in the far-left gutter — outside
+          the content column (≥1024px only). */}
       <span
         aria-hidden
         className="
-          pointer-events-none absolute -left-6 top-1/2 z-0 hidden select-none
-          font-display text-[13rem] font-bold uppercase leading-none tracking-tight
-          text-transparent opacity-[0.07] [writing-mode:vertical-rl] md:block
+          pointer-events-none absolute left-2 top-1/2 z-0 hidden -translate-y-1/2 select-none
+          font-display text-[9rem] font-bold uppercase leading-none tracking-tight
+          text-transparent opacity-[0.08] [writing-mode:vertical-rl] lg:block xl:text-[11rem]
         "
         style={{ WebkitTextStroke: '2px #3DB9AC' }}
       >
         ABOUT
       </span>
+      {/* Content column: extra left padding ≥1024px so it clears the gutter word. */}
+      <div className="mx-auto max-w-5xl px-4 lg:pl-40 lg:pr-8">
+        <div className="relative">
 
       {/* Paragraph, large type; words light up on scroll */}
       <p
@@ -186,6 +190,8 @@ export function About() {
             </li>
           ))}
         </ul>
+      </div>
+        </div>
       </div>
     </section>
   )

@@ -27,6 +27,9 @@ export function Journey() {
   const ghostRef = useRef<SVGPathElement>(null)
   const mainRef = useRef<SVGPathElement>(null)
   const stripRef = useRef<HTMLDivElement>(null)
+  const trailRef = useRef<SVGPathElement>(null)
+  const trailGlowRef = useRef<SVGPathElement>(null)
+  const headDotRef = useRef<HTMLDivElement>(null)
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -45,7 +48,10 @@ export function Journey() {
       const main = mainRef.current
       const ghost = ghostRef.current
       const strip = stripRef.current
-      if (!root || !rows || !svg || !main || !ghost || !strip) return
+      const trail = trailRef.current
+      const trailGlow = trailGlowRef.current
+      const headDot = headDotRef.current
+      if (!root || !rows || !svg || !main || !ghost || !strip || !trail || !trailGlow || !headDot) return
 
       let resizeObserver: ResizeObserver | null = null
       let st: ScrollTrigger | null = null
@@ -91,12 +97,23 @@ export function Journey() {
         main.style.strokeDasharray = `${main.getTotalLength()}`
         main.style.strokeDashoffset = '0'
         strip.style.display = 'none'
+        trail.style.display = 'none'
+        trailGlow.style.display = 'none'
+        headDot.style.display = 'none'
         return
       }
 
       let fractions: number[] = []
       let total = 0
+      let rootHeight = 0
       let revealedCount = 0
+      // Y-mapping: scroll progress p ∈ [0,1] maps to the path length whose
+      // point sits at viewport-line y(p) (fixed ~60% line). The long flat
+      // horizontal steps therefore consume length quickly near the same line
+      // (fast dash advance), while card-to-card verticals spread out — so
+      // cards reveal strictly one per scroll band, in order.
+      const LINE = 0.6 // fraction of viewport height
+      const LINE_PX = 8 // px tolerance when searching
 
       const measure = () => {
         const rootRect = rows.getBoundingClientRect()
@@ -108,6 +125,7 @@ export function Journey() {
           } satisfies StairNode
         })
         const width = rootRect.width
+        rootHeight = rootRect.height
         const d = isMobile
           ? buildRailPath(
               rowRects.map((p) => ({ x: EDGE_INSET, y: p.y })),
@@ -122,17 +140,30 @@ export function Journey() {
         main.style.strokeDasharray = `${total}`
         main.style.strokeDashoffset = `${total}`
 
-        // Card-crossing fractions: vertical centre of each card row.
+        // Bending trail: dasharray = [window, total] so a ~100px segment
+        // slides along the path with the offset; it bends at corners for free.
+        const window_ = Math.min(100, total * 0.12)
+        trail.style.strokeDasharray = `${window_} ${total}`
+        trailGlow.style.strokeDasharray = `${window_} ${total}`
+
+        // Card-crossing scroll thresholds: for each card row, the scroll
+        // progress p at which the mapped path point first reaches the row's
+        // vertical centre (i.e. its stub). Monotonic by construction.
         fractions = cardRows.map((el) => {
           const r = el.getBoundingClientRect()
           const centerY = r.top - rootRect.top + r.height / 2
+          // Find the smallest length whose point is at centerY on the card's
+          // own side (stub end).
           let bestLen = 0
           let bestDist = Infinity
-          const steps = 500
+          const steps = 600
           for (let i = 0; i <= steps; i++) {
             const len = (i / steps) * total
             const pt = main.getPointAtLength(len)
-            const dist = Math.abs(pt.y - centerY) + Math.abs(pt.x - (r.left - rootRect.left + r.width / 2)) * 0.4
+            const cardX = r.left - rootRect.left + (r.width * 0.5)
+            const dist =
+              Math.abs(pt.y - centerY) +
+              Math.abs(pt.x - cardX) * 0.35
             if (dist < bestDist) {
               bestDist = dist
               bestLen = len
@@ -142,20 +173,41 @@ export function Journey() {
         })
       }
 
-      const placeStrip = (progress: number) => {
-        const len = progress * total
-        const pt = main.getPointAtLength(len)
-        // Tangent from a nearby sample (strip tail trails the head).
-        const back = main.getPointAtLength(Math.max(0, len - 24))
-        const ang = (Math.atan2(pt.y - back.y, pt.x - back.x) * 180) / Math.PI
-        strip.style.transform = `translate(${pt.x - 45}px, ${pt.y - 2}px) rotate(${ang}deg)`
+      const placeTrail = (progress: number) => {
+        // Trail head length = progress * (total + window) so the window slides
+        // in from the start and parks fully past the end at p=1.
+        const window_ = Math.min(100, total * 0.12)
+        const head = progress * (total + window_)
+        trail.style.strokeDashoffset = `${-head + window_}`
+        trailGlow.style.strokeDashoffset = `${-head + window_}`
+        // Bright head dot at the leading end; drawn path stays lit behind it.
+        const tipLen = Math.min(Math.max(head - window_, 0), total)
+        main.style.strokeDashoffset = `${total - tipLen}`
+        const pt = main.getPointAtLength(tipLen)
+        headDot.style.transform = `translate(${pt.x - 5}px, ${pt.y - 5}px)`
       }
 
-      const onScrub = (self: ScrollTrigger) => {
-        const progress = self.progress
-        placeStrip(progress)
+      const onScrub = () => {
+        // Y-mapping: the trail head length = last length whose point sits at
+        // or above the fixed viewport line (60% height) in section space —
+        // monotonic, and horizontal steps consume their length quickly so
+        // cards reveal one per scroll band, in order.
+        const rowsTop = rows.getBoundingClientRect().top
+        const lineY = window.innerHeight * LINE - rowsTop // section-space y of the line
+        const lineYClamped = Math.min(Math.max(lineY, 0), rootHeight)
+        // Walk lengths to find the point at/below the line (advance head).
+        let target = 0
+        const steps = 300
+        for (let i = 0; i <= steps; i++) {
+          const len = (i / steps) * total
+          const pt = main.getPointAtLength(len)
+          if (pt.y <= lineYClamped + LINE_PX) target = len
+          else break
+        }
+        const p = target / total
+        placeTrail(p)
         let count = 0
-        for (const f of fractions) if (f <= progress + 0.002) count++
+        for (const f of fractions) if (f <= p + 0.002) count++
         if (count !== revealedCount) {
           revealedCount = count
           revealCards(cards.slice(0, count), true)
@@ -172,8 +224,8 @@ export function Journey() {
           start: 'top 70%',
           end: 'bottom 60%',
           scrub: 0.6,
-          onUpdate: onScrub,
-          onRefresh: (self) => onScrub(self),
+          onUpdate: () => onScrub(),
+          onRefresh: () => onScrub(),
         })
         // Deterministic end state: strip rests at the path's end beside the
         // last card once the section bottom clears the viewport threshold.
@@ -185,7 +237,7 @@ export function Journey() {
             revealedCount = fractions.length
             revealCards(cards, true)
             main.style.strokeDashoffset = '0'
-            placeStrip(1)
+            placeTrail(1)
           },
         })
       }
@@ -237,6 +289,25 @@ export function Journey() {
           </defs>
           <path ref={ghostRef} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <path ref={mainRef} fill="none" stroke="url(#journey-grad)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          {/* Bending trail: wide soft glow stroke under a thin bright stroke,
+              both sliding a dash window along the same d (bends at corners). */}
+          <path
+            ref={trailGlowRef}
+            fill="none"
+            stroke="rgba(184,255,228,0.22)"
+            strokeWidth="9"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            style={{ filter: 'blur(3px)' }}
+          />
+          <path
+            ref={trailRef}
+            fill="none"
+            stroke="url(#journey-grad)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
 
         {items.map((item, i) => {
@@ -266,18 +337,22 @@ export function Journey() {
           )
         })}
 
-        {/* Travelling glow strip (motion only) — above the path, UNDER the
-            cards so it never draws across card text. */}
+        {/* Travelling trail head dot (motion only) — above the path, under the
+            cards. The strip div itself is no longer used for orientation; only
+            the bright head dot remains. */}
+        <div
+          ref={headDotRef}
+          aria-hidden
+          className={`absolute left-0 top-0 z-0 h-2.5 w-2.5 rounded-full bg-brand-mint ${
+            reducedMotion ? 'hidden' : ''
+          }`}
+          style={{ boxShadow: `0 0 10px 3px ${STRIP_HEAD}, 0 0 24px 8px ${STRIP_GLOW}` }}
+        />
+        {/* Legacy strip element kept hidden (refs still wired for reduced-motion). */}
         <div
           ref={stripRef}
           aria-hidden
-          className={`absolute left-0 top-0 z-0 h-[4px] w-[92px] rounded-full ${
-            reducedMotion ? 'hidden' : ''
-          }`}
-          style={{
-            background: `linear-gradient(90deg, rgba(184,255,228,0) 0%, rgba(184,255,228,0.35) 55%, ${STRIP_HEAD} 100%)`,
-            boxShadow: `0 0 10px 2px ${STRIP_GLOW}, 0 0 26px 6px rgba(65,223,151,0.2)`,
-          }}
+          className={`hidden`}
         />
       </ul>
     </section>

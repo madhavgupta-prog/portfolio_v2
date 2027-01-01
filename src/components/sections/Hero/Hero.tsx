@@ -317,7 +317,9 @@ export function Hero() {
               md:absolute md:inset-x-0 md:bottom-[5%] md:mt-0 md:flex-row md:justify-center
             "
           >
-            <Button href="#contact">Work Together</Button>
+            <Button href="/resume.pdf" external>
+              Resume
+            </Button>
             <Button href="#projects" variant="outline">
               Projects
             </Button>

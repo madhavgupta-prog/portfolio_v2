@@ -109,6 +109,25 @@ Also: close the tab or clear sessionStorage to replay.
   what the owner saw is environmental: Vite dev-server restarts and Edge's
   sleeping-tabs discarding reload the page by themselves.
 
+## Fix-pass 2 (owner, post-Phase 5)
+- **Hero CTA:** "Work Together" replaced by **Resume** → `/resume.pdf`
+  (owner places the PDF), `target=_blank rel=noopener noreferrer`, primary
+  filled style; "Projects" stays second. `Button` gained an `external` prop.
+- **About:** giant vertical "ABOUT" moved to the far-left gutter, outside the
+  content column (content gets `lg:pl-40`); hidden below 1024px; verified no
+  chip/text overlap at 1440/1024.
+- **Journey trail:** rotated-rectangle strip replaced by a **bending trail** —
+  two extra strokes on the same `d` (wide blurred glow under a thin gradient
+  stroke) sliding a ~100px dash window via `stroke-dashoffset`, so it bends at
+  the rounded corners; small bright head dot at the leading end; tangent
+  rotation removed. Drawn path stays lit behind the trail.
+- **Journey reveal pacing:** root cause of pair-reveals was length-linear
+  scrub (long horizontal steps consume length fast). Fixed by Y-mapping: the
+  trail head = the furthest path point at/above a fixed 60%-viewport line, so
+  horizontal steps happen quickly inside the gaps and cards reveal strictly
+  one per scroll band. Step-scroll test (40px steps): every reveal delta = 1,
+  order 1→7, end state deterministic (trail parked at path end, all 7 lit).
+
 ## Known issues / TODOs
 
 - **FIXED in the fix-pass:** the logo→navbar handoff is now a true unprojection

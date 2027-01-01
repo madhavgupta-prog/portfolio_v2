@@ -7,7 +7,7 @@ Sources: 3 resumes, GitHub README, LinkedIn profile PDF + 3 posts + 1 repost, Jo
 - Hero role lines [draft]: left `INSTRUMENTATION & CONTROL ENGINEERING` · right `IOT · FULL-STACK · AI ENGINEER`
 - Links: LinkedIn `https://www.linkedin.com/in/madhav-gupta-435804354` · GitHub `https://github.com/madhavgupta-prog` · LeetCode `https://leetcode.com/u/madhavg_9988/` · Instagram `https://instagram.com/iz.madhav_gupta` · Email `madhavg.ic.24@nitj.ac.in` · (Code360 / CodeChef: profile links TBD)
 - **Phone: not shown anywhere on the site.** CGPA: not shown. Location: Punjab, India.
-- Resume button: one PDF TBD.
+- Resume button: **exists** — hero primary CTA "Resume" → `public/resume.pdf` (owner places the file), opens in a new tab.
 
 ## 2. About [owner-approved fix-pass]
 > Hi, I'm **Madhav**, an **Instrumentation & Control Engineering** student at NIT Jalandhar. **Constantly learning, constantly improving** — I embrace new ideas and turn them into **actionable outcomes**.
