@@ -135,7 +135,18 @@ export function Projects() {
           grid.classList.remove('is-decking')
           cards.forEach((card) => card.classList.remove('is-deck'))
         }
+        // Measure the SPREAD height first, then deck with that height locked
+        // in — the pin spacer is computed from the decked layout, so it must
+        // reserve the grid's final size or the sections below get overlapped.
+        const spreadHeight = grid.scrollHeight
+        const lockHeight = () => {
+          grid.style.height = `${spreadHeight}px`
+        }
+        const unlockHeight = () => {
+          grid.style.height = ''
+        }
         deckOn()
+        lockHeight()
 
         let flipToGrid: gsap.core.Timeline | null = null
         let spreadDone = false
@@ -147,9 +158,10 @@ export function Projects() {
           end: '+=120%',
           pin: true,
           scrub: 0.8,
-          // Recompute state on resize/refresh: re-record while decked.
+          // Recompute on refresh: re-deck only while not yet spread
+          // (re-decking after the spread would collapse the grid again).
           onRefreshInit: () => {
-            deckOn()
+            if (!spreadDone) deckOn()
           },
           onUpdate: (self) => {
             const p = self.progress
@@ -173,11 +185,11 @@ export function Projects() {
               if (done !== spreadDone) {
                 spreadDone = done
                 if (done) {
-                  // Kill the Flip and clear inline props so the cards return
-                  // to normal grid flow — otherwise they stay absolute and
-                  // the grid height collapses (sections below show through).
+                  // Kill the Flip, clear inline props and unlock the height so
+                  // the cards return to normal grid flow.
                   flipToGrid.kill()
                   flipToGrid = null
+                  unlockHeight()
                   gsap.set(cards, { clearProps: 'all' })
                 }
                 setSpread(done)
@@ -193,6 +205,7 @@ export function Projects() {
             spreadDone = false
             setSpread(false)
             deckOn()
+            lockHeight()
           },
         })
 

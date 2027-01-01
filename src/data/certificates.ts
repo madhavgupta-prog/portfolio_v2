@@ -4,11 +4,14 @@
  * Nothing invented: issuer/date stay "TBD" where unconfirmed.
  * credentialUrl intentionally unset — links arrive in a later phase.
  *
- * Image naming convention: slugified title → /certificates/<slug>.<ext>
- * (e.g. "Frontend Design'thon" → design-thon.png, "Git & GitHub Bootcamp" →
- * git-github.png, "Build RAG Chatbot with Python" → build-rag-chatbot.png,
- * "MATLAB Onramp" → matlab-onramp.png, "Three-Tier Application Deployment
- * with GitHub Actions" → three-tier-deployment.png, SQL → sql.png).
+ * Image naming: the owner's real files in public/certificates/ (exact
+ * names, spaces URL-encoded):
+ *   Design_thon.png          → Design'thon participation
+ *   Git.png                  → Git & GitHub Bootcamp
+ *   Github_Actions.png       → Three-Tier Deployment with GitHub Actions
+ *   SQL_Hackerank.png        → SQL
+ *   IIT Ropar.png / Portenta_kit.png / ICAT.png — extra photos, not
+ *   certificates; not wired to any card (unused for now).
  * Missing files render the gradient placeholder card (no broken images).
  */
 export interface Certificate {
@@ -26,41 +29,41 @@ export const CERTIFICATES: Certificate[] = [
     title: 'Three-Tier Application Deployment with GitHub Actions',
     issuer: 'Train With Shubham',
     date: 'May 2026',
-    imageSrc: '/certificates/three-tier-deployment.png',
+    imageSrc: '/certificates/Github_Actions.png',
   },
   {
     id: 'design-thon',
     title: 'Certificate of Participation, Frontend Design\u2019thon',
     issuer: 'LetsUpgrade',
     date: 'Jul 2025',
-    imageSrc: '/certificates/design-thon.png',
+    imageSrc: '/certificates/Design_thon.png',
   },
   {
     id: 'git-github',
     title: 'Git & GitHub Bootcamp',
     issuer: 'LetsUpgrade × NSDC × ITM Edutech',
     date: 'Jun 2025',
-    imageSrc: '/certificates/git-github.png',
+    imageSrc: '/certificates/Git.png',
   },
   {
     id: 'build-rag-chatbot',
     title: 'Build RAG Chatbot with Python',
     issuer: 'LetsUpgrade',
     date: 'May 2025',
-    imageSrc: '/certificates/build-rag-chatbot.png',
+    imageSrc: undefined, // image file TBD (placeholder until placed)
   },
   {
     id: 'matlab-onramp',
     title: 'MATLAB Onramp',
     issuer: 'MathWorks',
     date: '2025',
-    imageSrc: '/certificates/matlab-onramp.png',
+    imageSrc: undefined, // image file TBD (placeholder until placed)
   },
   {
     id: 'sql',
     title: 'SQL',
     issuer: 'TBD',
     date: 'TBD',
-    imageSrc: '/certificates/sql.png',
+    imageSrc: '/certificates/SQL_Hackerank.png',
   },
 ]

@@ -112,17 +112,22 @@ Also: close the tab or clear sessionStorage to replay.
 ## Phase 7 notes
 - `src/data/certificates.ts` — `Certificate` type + 6 entries from Content §6
   (owner-corrected: "Certificate of Participation, Frontend Design'thon"; SQL
-  issuer/date = TBD). Image naming: slugified title →
-  `/certificates/<slug>.png` (design-thon, git-github, build-rag-chatbot,
-  matlab-onramp, three-tier-deployment, sql). `credentialUrl` unset (later
-  phase). Missing images → gradient placeholder card (verified with all 6
-  files absent).
+  issuer/date = TBD). **Image wiring uses the owner's real filenames** in
+  `public/certificates/` (Github_Actions.png, Design_thon.png, Git.png,
+  SQL_Hackerank.png); RAG Chatbot + MATLAB have no files yet → gradient
+  placeholders. `credentialUrl` unset (later phase). IIT Ropar / ICAT /
+  Portenta_kit images are photos, not wired to cards.
 - `CertCard.tsx` / `Certificates.tsx` — 4:3 cards, caption on-card; GSAP
   fromTo x: 0 → −(scrollWidth/2), repeat −1, 42 px/s, ease none; no
   hover/focus/drag/arrows; IntersectionObserver + visibilitychange pause
   (resume in place); duplicated set aria-hidden + sr-only static list;
   reduced-motion = static 3-col grid. Measured constant 43.6 px/s, seam at
   exactly half width.
+- **Post-Phase-7 layout fix:** the Projects pin spacer was computed while the
+  grid was decked, so after the spread the real grid height overflowed into
+  Certificates. Fixed by locking the grid to its measured *spread* height
+  during the deck and unlocking when the spread completes (+ not re-decking
+  on refresh after spread).
 
 ## Phase 6 notes
 - `src/data/projects.ts` — `Project` (TRD §13) + 8 featured + 2 also-built,
