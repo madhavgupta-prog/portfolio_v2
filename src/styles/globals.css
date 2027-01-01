@@ -65,6 +65,16 @@ body.intro-lock {
   inherits: false;
 }
 
+@keyframes eq {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
 /* Visible keyboard focus */
 :focus-visible {
   outline: 2px solid var(--color-brand-green);

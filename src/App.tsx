@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { ScrollToTop } from './components/layout/ScrollToTop'
+import { AudioToggle } from './components/layout/AudioToggle'
 import { SmoothScrollProvider } from './components/layout/SmoothScrollProvider'
 import { IntroProvider } from './context/IntroContext'
 import { Preloader } from './components/preloader/Preloader'
@@ -36,6 +37,7 @@ export default function App() {
         </Routes>
         <Footer />
         <ScrollToTop />
+        <AudioToggle />
         <Preloader />
       </SmoothScrollProvider>
       </IntroProvider>

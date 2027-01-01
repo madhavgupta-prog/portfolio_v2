@@ -93,7 +93,7 @@ Detail route `/projects/:slug` later.
 ## 6. Other sections
 - **About:** giant translucent vertical "ABOUT" word on the left (~7% opacity, outline), scrub-highlighted paragraph (owner wording), skills/tools chips; **no stat chips, no section heading** (owner fix-pass).
 - **Get in Touch + Footer:** big gradient heading; two-column (intro + socials | form card). Form: RHF+Zod, inline errors, idle→submitting→success→error states (submit handler stubbed until backend is chosen). On scroll into the section the theme shifts dark → white (scrubbed CSS-var tween; reduced motion stays dark). **Footer: minimal — tagline, social links, © line. Visit/like counters were removed from the product (v3.3).**
-- **Music toggle:** floating bottom-left, animated bars when playing, muted by default.
+- **Music toggle:** floating bottom-left, animated bars when playing, muted by default. Click-to-play `/audio/track.mp3` when present (probe requires an audio content-type); otherwise disabled with a slashed note + "Coming soon". 400 ms volume fade; `localStorage` preference; pauses on tab hidden.
 - **Scroll-to-top:** bottom-right.
 
 ## 7. Components

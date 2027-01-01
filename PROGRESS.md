@@ -16,8 +16,8 @@
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ✅ done (this commit) | Option A deck→spread pin Flip, ARIA tabs + sliding gradient pill, filter Flip, placeholder covers, button rule, hover effects, mobile list + batch reveal. |
 | 7. Certificates slider | ✅ done (this commit) | Endless conveyor: constant-speed infinite loop (2 copies, modulo wrap), captions on-card, no interaction, off-screen/tab-hidden pause, reduced-motion static grid, sr-only list. |
 | 8. Contact + backend | ✅ form done (commit `fbf8629`); backend STUBBED — open question | RHF+Zod validated form (name/email/message), full state machine, socials, no phone. |
-| 9. Footer counters + music | ✅ counters REMOVED (this pass) — owner decision | Footer = tagline + socials + © only; the Supabase counter open question is moot. Music toggle still pending a track file. |
-| Redesign pass (owner, this pass) | ✅ done (this commit) | Projects carousel replaces deck→spread; Tech rename; project list changes; Journey smoothing; category accents; Contact theme shift; footer simplified. |
+| 9. Footer counters + music | ✅ done (this commit) | Counters were REMOVED in the v3.3 pass (owner decision). Music toggle now built: floating bottom-left, muted by default, click-to-play, coming-soon state without a track file. |
+| Redesign pass (owner, this pass) | ✅ done (commit `c2478bd`) | Projects carousel replaces deck→spread; Tech rename; project list changes; Journey smoothing; category accents; Contact theme shift; footer simplified. |
 | 10. Perf/a11y pass | ⬜ | Load-time findings below feed into it. |
 
 ## Phase 5 notes
@@ -125,6 +125,18 @@ Also: close the tab or clear sessionStorage to replay.
 
 ### 7. Footer simplification
 - `Footer.tsx` rewritten: tagline + social links + © only. All counter logic (localStorage visits/likes, like button) removed; no name text. Docs updated (the Supabase counter open question is removed as moot).
+
+## Phase 9 notes (music toggle + polish — this commit)
+- **Discovery:** despite earlier PROGRESS notes implying a music toggle existed, there was no `AudioToggle`/`AudioContext` in the code — it had to be built this phase.
+- `src/components/layout/AudioToggle.tsx` (mounted in `App.tsx`, floating bottom-left, `z-40` — mirrors the bottom-right ScrollToTop):
+  - Single `Audio(TRACK_SRC)`, `loop`, `preload: 'none'` (never downloaded until first play), created lazily on first click — no autoplay ever.
+  - **Track-probe fix:** a HEAD fetch checks `/audio/track.mp3`; because a missing file can return a 200 SPA-fallback (HTML), the probe requires a `content-type: audio/*` response before enabling. Without a track the button is disabled, shows a slashed-note icon + "COMING SOON" label, `aria-label="Music track coming soon"`, and clicking does nothing (no errors, no broken UI).
+  - Click-to-play: volume fades 0 → 0.6 over 400 ms (rAF); next click fades out and pauses. `aria-pressed` + `aria-label` update with state ("Play music" / "Mute music"); playing state shows animated equaliser bars (`@keyframes eq` in globals.css, animation-duration collapsed under reduced-motion).
+  - Choice remembered in `localStorage['audio-pref']`; pauses on tab hidden, resumes on visible.
+  - Note: the stored preference is not auto-restored on load (browsers require a gesture before audio anyway); the first click starts it.
+- **Positioning with the new minimal footer:** bottom-left keeps it clear of the bottom-right ScrollToTop and out of the footer's flow; verified in the white Contact theme (dark pill reads fine on white) and over the footer.
+- **Regression pass (headless screenshots, 1440 + 390):** Hero Resume → `/resume.pdf` ✓; About vertical gutter word clear of chips ✓; Journey ordered reveals + bending trail + head dot ✓ (no regression from the lookup-table rewrite); Certificates image-only cards with real images ✓; Projects accents ✓, no dead deck/Flip CSS anywhere ✓; Contact theme shift doesn't conflict with the floating controls ✓; 0 console errors.
+- Initial JS after Phase 9: **192.8 KB gz** (+0.9 for the toggle; budget 250 ✓).
 - Journey = 10 nodes.
 - Section order: Hero → About → Journey → Projects → Certificates → Contact → Footer.
 - Name = Madhav Gupta (MG).
@@ -254,6 +266,7 @@ assets; `ICAT.png` deleted. SQL issuer/date question withdrawn.
   looked straight down); now `(0, 0, 5.2)` face-on.
 - `public/avatar.webp` is the owner's real cut-out but is 498 KB — over the
   <200 KB spec (Design §3). Needs recompression (≥2000 px tall, alpha WebP).
-- `public/audio/` is empty; music toggle shows "Track coming soon".
+- `public/audio/` is empty; music toggle shows "Track coming soon" (Phase 9 toggle handles this state gracefully).
+- **Music toggle (Phase 9, built):** floating bottom-left (`AudioToggle.tsx`), muted by default, never autoplays; first click starts `/audio/track.mp3` if present (HEAD probe requires `content-type: audio/*` — a 200 HTML SPA-fallback counts as missing), 400 ms volume fade 0↔0.6, choice in `localStorage['audio-pref']`, pauses on tab hidden. No file → disabled slashed-note button, "Coming soon" label, no errors.
 - Contact submit handler is still a STUB (backend choice open).
 - **Removed (v3.3):** the Footer visit/like counters and the Supabase-wiring open question — counters are no longer part of the product.
