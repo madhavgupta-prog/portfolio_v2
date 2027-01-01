@@ -14,7 +14,7 @@
 | 4. About | ✅ done (this commit) | Scrub-highlight paragraph (word-by-word, gradient highlights, sr-only full text), stat chips with 250+ count-up, 8 skill groups as batched-reveal chips, "Beyond code" strip. |
 | 5. Journey trace (10 nodes) | ✅ done (this commit) | Staircase SVG between alternating edges, scrubbed draw, mint head dot, node pulses + card reveals, ghost path, resize/font rebuild, reduced-motion static, inert "Know more". |
 | 6. Projects (deck→spread, 4 tabs, "Also built" row) | ✅ done (this commit) | Option A deck→spread pin Flip, ARIA tabs + sliding gradient pill, filter Flip, placeholder covers, button rule, hover effects, mobile list + batch reveal. |
-| 7. Certificates slider | ⬜ | |
+| 7. Certificates slider | ✅ done (this commit) | Endless conveyor: constant-speed infinite loop (2 copies, modulo wrap), captions on-card, no interaction, off-screen/tab-hidden pause, reduced-motion static grid, sr-only list. |
 | 8. Contact + backend | ⬜ | |
 | 9. Footer counters + music | ⬜ | |
 | 10. Perf/a11y pass | ⬜ | |
@@ -108,6 +108,21 @@ Also: close the tab or clear sessionStorage to replay.
   location.reload/visibilitychange/pageshow reload logic in src. Root cause of
   what the owner saw is environmental: Vite dev-server restarts and Edge's
   sleeping-tabs discarding reload the page by themselves.
+
+## Phase 7 notes
+- `src/data/certificates.ts` — `Certificate` type + 6 entries from Content §6
+  (owner-corrected: "Certificate of Participation, Frontend Design'thon"; SQL
+  issuer/date = TBD). Image naming: slugified title →
+  `/certificates/<slug>.png` (design-thon, git-github, build-rag-chatbot,
+  matlab-onramp, three-tier-deployment, sql). `credentialUrl` unset (later
+  phase). Missing images → gradient placeholder card (verified with all 6
+  files absent).
+- `CertCard.tsx` / `Certificates.tsx` — 4:3 cards, caption on-card; GSAP
+  fromTo x: 0 → −(scrollWidth/2), repeat −1, 42 px/s, ease none; no
+  hover/focus/drag/arrows; IntersectionObserver + visibilitychange pause
+  (resume in place); duplicated set aria-hidden + sr-only static list;
+  reduced-motion = static 3-col grid. Measured constant 43.6 px/s, seam at
+  exactly half width.
 
 ## Phase 6 notes
 - `src/data/projects.ts` — `Project` (TRD §13) + 8 featured + 2 also-built,

@@ -52,16 +52,16 @@ Removed in the fix-pass: PV Array Optimisation, FairShare, AI Engineer Journey n
 | `portfolio-v1` | Also built | Portfolio v1 | First portfolio: HTML, CSS, JS, live style switcher, responsive, Vercel (Design'thon, Jul 2025) | Author · Done | Live theme switcher | HTML, CSS, JS | GitHub + Live **(URLs TBD)** |
 GitHub URLs: `github.com/madhavgupta-prog/<HEATWIN | Fairshare | ai-engineer-journey | online-retail-analytics | react-tut>`, `github.com/bundlab/control-smart-devices`.
 
-## 6. Certificates (slider, newest first; 6 cards)
+## 6. Certificates (conveyor; newest first; 6 cards) [owner-corrected]
 | Title | Issuer | Date | Type |
 |---|---|---|---|
 | Three-Tier Application Deployment with GitHub Actions | Train With Shubham | May 2026 | Certificate |
-| Frontend Design'thon | LetsUpgrade | Jul 2025 | Participation (competed) |
+| Certificate of Participation, Frontend Design'thon | LetsUpgrade | Jul 2025 | Participation |
 | Git & GitHub Bootcamp | LetsUpgrade × NSDC × ITM Edutech | Jun 2025 | Certificate |
 | Build RAG Chatbot with Python | LetsUpgrade | May 2025 | Certificate |
 | MATLAB Onramp | MathWorks | 2025 | Certificate |
-| SQL | TBD (listed on LinkedIn) | TBD | Certificate |
-Images / credential links later.
+| SQL | TBD | TBD | Certificate |
+Images: `/certificates/<slugified-title>.png` (owner places files; placeholder rendered until then). Credential links: later phase.
 
 ## 7. Decisions recorded
 No "Top 10" claim anywhere (no proof) — only "competed" · PV = team project (same as resume project) · Portfolio v1 = placeholder card, data later · Certificates: all images/links to be supplied together later · Phone hidden · CGPA hidden · LeetCode 250+ · LTE model omitted · "BreathGuard" spelling · FairShare stack "React, TypeScript → MERN" · now 3rd year · class 11 not shown, only Lakshya coaching.

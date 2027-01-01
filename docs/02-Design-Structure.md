@@ -60,11 +60,20 @@ Layers: dark gradient + green glow → giant name → **avatar cut-out (transpar
 **Mobile (simple, to be refined):** no pin/deck; vertical list of cards with batch reveal; horizontally scrollable tab pills; filter = plain fade. Reduced-motion: static grid.
 Detail route `/projects/:slug` later.
 
-## 5b. Certificates — infinite slider
-- **Row of cards** (image placeholder + number) looping infinitely (GSAP seamless horizontal loop, clones fill the width). Active card = nearest the centre: scale 1, full opacity; neighbours scale ~.85, opacity ~.5, slight depth/rotate.
-- **Caption below** (type badge · title · issuer · date): on active change, old text slides up/fades out, new slides in (≈.5s, `power3.out`). `aria-live="polite"`.
-- Controls: autoplay every ~3s (`power2.inOut`, .8s), drag with inertia, arrow buttons, ←/→ keys; pauses on hover/focus, off-screen and hidden tab. Progress dots optional.
-- Mobile/reduced-motion: native swipe with scroll-snap; caption updates via IntersectionObserver.
+## 5b. Certificates — endless conveyor [owner spec, Phase 7]
+- **Continuous horizontal conveyor** (one direction, constant ~42 px/s, no
+  deceleration): every card identical size (landscape 4:3), edge-to-edge with a
+  small gap, repeating the certificate set forever. **No** centred/active card,
+  no scaling, no pause on hover/focus, no drag, no arrows, no click states.
+- Title/issuer/date printed directly on each card (no synced caption region).
+- Loop: card list duplicated, GSAP `fromTo(x: 0 → −scrollWidth/2)` repeat −1 —
+  seam invisible. Pauses only off-screen (IntersectionObserver) and on hidden
+  tab, resuming at the same position (perf only).
+- A11y: duplicated/looping DOM aria-hidden; one sr-only static list announces
+  the certificates once.
+- Reduced motion: static grid of all certificates (captions on-card).
+- Placeholder cover (gradient + initials) while real images are missing —
+  naming: `/certificates/<slugified-title>.png`.
 
 ## 6. Other sections
 - **About:** giant translucent vertical "ABOUT" word on the left (~7% opacity, outline), scrub-highlighted paragraph (owner wording), skills/tools chips; **no stat chips, no section heading** (owner fix-pass).
