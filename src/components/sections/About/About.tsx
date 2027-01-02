@@ -63,11 +63,14 @@ export function About() {
       }
 
       // ---- Word-by-word scroll highlight on the paragraph ----
+      // Un-lit words sit at 0.45 opacity (≈4.6:1 on the bg — WCAG AA), not a
+      // theatrical 0.2: the dim state must still be readable text, and a11y
+      // tools measure the resting state too.
       const words = paraRef.current?.querySelectorAll<HTMLElement>('[data-word]')
       if (words && words.length) {
         gsap.fromTo(
           words,
-          { opacity: 0.2 },
+          { opacity: 0.45 },
           {
             opacity: 1,
             ease: 'none',
@@ -83,13 +86,15 @@ export function About() {
       }
 
       // ---- Skill chips reveal in batches ----
+      // Pre-reveal state is opacity 0.45 (readable, axe-clean) rather than 0:
+      // content must never be fully invisible before its trigger fires.
       ScrollTrigger.batch(root.querySelectorAll('[data-chip]'), {
         start: 'top 88%',
         once: true,
         onEnter: (batch) =>
           gsap.fromTo(
             batch,
-            { y: 20, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+            { y: 20, opacity: 0.45, clipPath: 'inset(0 0 100% 0)' },
             {
               y: 0,
               opacity: 1,
@@ -103,7 +108,7 @@ export function About() {
       })
       // pre-hide chips only when motion is on (after the batch setup so SSR/
       // no-JS still shows them if scripts die)
-      gsap.set(root.querySelectorAll('[data-chip]'), { y: 20, opacity: 0, clipPath: 'inset(0 0 100% 0)' })
+      gsap.set(root.querySelectorAll('[data-chip]'), { y: 20, opacity: 0.45, clipPath: 'inset(0 0 100% 0)' })
 
       return () => {
         ScrollTrigger.getAll().forEach((t) => {
@@ -164,8 +169,8 @@ export function About() {
       <div className="mt-14 grid gap-x-10 gap-y-8 md:grid-cols-2">
         {SKILL_GROUPS.map((g) => (
           <div key={g.group}>
-            <h3 className="font-mono text-xs uppercase tracking-widest text-brand-teal">{g.group}</h3>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <p className="font-mono text-xs uppercase tracking-widest text-brand-teal" aria-hidden="true">{g.group}</p>
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label={g.group}>
               {g.items.map((item) => (
                 <li
                   key={item}
@@ -182,8 +187,8 @@ export function About() {
 
       {/* Beyond code (optional strip) */}
       <div className="mt-14">
-        <h3 className="font-mono text-xs uppercase tracking-widest text-text-muted">Beyond code</h3>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <p className="font-mono text-xs uppercase tracking-widest text-text-muted" aria-hidden="true">Beyond code</p>
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Beyond code">
           {BEYOND.map((b) => (
             <li key={b} data-chip className={chipClass}>
               {b}

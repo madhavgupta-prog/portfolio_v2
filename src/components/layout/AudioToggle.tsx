@@ -20,12 +20,12 @@ export function AudioToggle() {
   const [available, setAvailable] = useState<boolean | null>(null) // null = probing
   const [playing, setPlaying] = useState(false)
 
-  // Probe for the track file once (HEAD; no audio bytes downloaded). A
+  // Probe for the track file once (ranged GET; downloads at most 1 byte). A
   // missing file can come back as a 200 SPA-fallback (HTML), so the
   // content type must actually be audio/*.
   useEffect(() => {
     let cancelled = false
-    fetch(TRACK_SRC, { method: 'HEAD' })
+    fetch(TRACK_SRC, { headers: { Range: 'bytes=0-0' } })
       .then((res) => {
         const type = res.headers.get('content-type') ?? ''
         if (!cancelled) setAvailable(res.ok && type.startsWith('audio'))

@@ -232,7 +232,7 @@ export function Journey() {
       const build = () => {
         measure()
         revealedCount = 0
-        gsap.set(cards, { y: 30, opacity: 0, clipPath: 'inset(0 0 100% 0)' })
+        gsap.set(cards, { y: 30, opacity: 0.45, clipPath: 'inset(0 0 100% 0)' })
         st?.kill()
         st = ScrollTrigger.create({
           trigger: rows,

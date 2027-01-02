@@ -18,7 +18,7 @@
 | 8. Contact + backend | ✅ form done (commit `fbf8629`); backend STUBBED — open question | RHF+Zod validated form (name/email/message), full state machine, socials, no phone. |
 | 9. Footer counters + music | ✅ done (this commit) | Counters were REMOVED in the v3.3 pass (owner decision). Music toggle now built: floating bottom-left, muted by default, click-to-play, coming-soon state without a track file. |
 | Redesign pass (owner, this pass) | ✅ done (commit `c2478bd`) | Projects carousel replaces deck→spread; Tech rename; project list changes; Journey smoothing; category accents; Contact theme shift; footer simplified. |
-| 10. Perf/a11y pass | ⬜ | Load-time findings below feed into it. |
+| 10. Perf/a11y pass | ✅ done (this commit) — FINAL PHASE | Self-hosted fonts, lazy Contact chunk, cert images recompressed 1.65 MB → 178 KB, axe-clean both themes, full keyboard/SR/contrast/reduced-motion sweep. Launch-ready pending content TBDs (see Known issues). |
 
 ## Phase 5 notes
 - `src/data/journey.ts` — `JourneyItem` type + the 10 nodes from Content §4,
@@ -269,5 +269,29 @@ assets; `ICAT.png` deleted. SQL issuer/date question withdrawn.
 - `public/audio/` is empty; music toggle shows "Track coming soon" (Phase 9 toggle handles this state gracefully).
 - **Music toggle (Phase 9, built):** floating bottom-left (`AudioToggle.tsx`), muted by default, never autoplays; first click starts `/audio/track.mp3` if present (HEAD probe requires `content-type: audio/*` — a 200 HTML SPA-fallback counts as missing), 400 ms volume fade 0↔0.6, choice in `localStorage['audio-pref']`, pauses on tab hidden. No file → disabled slashed-note button, "Coming soon" label, no errors.
 - Contact submit handler is still a STUB (backend choice open).
+
+## Phase 10 notes (final perf + a11y pass — this commit)
+
+### Performance
+- **Fonts self-hosted** (was the render-blocking Google Fonts stylesheet): Sora 600/700/800, Inter 400/500/600, JetBrains Mono 400/500 — latin-subset woff2 from @fontsource, copied to `public/fonts/` (~156 KB raw, cached same-origin). `@font-face` with `font-display: swap` inline in `index.html`; Sora 700 + Inter 400 preloaded (hero/navbar critical weights). Google Fonts request + two preconnects gone. Note: preload URLs must match the real filenames (which include `-latin-`) or the preload is wasted.
+- **Contact lazy chunk:** `Home.tsx` now `lazy()`-imports Contact (RHF + Zod + resolvers, **42.4 KB gz**). Initial JS: **192.8 → 150.5 KB gz** (budget 250 ✓).
+- **Certificate images recompressed:** four PNGs (2,000 px wide, ~445 KB each, 1.65 MB total, each loaded twice by the conveyor's duplicate set) → 760 px WebP (2× the ~380 px render), quality-stepped ≤80 KB: **1.65 MB → 178 KB total**. References updated to `.webp`. Script kept: `scripts/recompress-certs.mjs` (run `npm i -D sharp` first, then `node scripts/recompress-certs.mjs`; remove sharp after).
+- **Chunk graph confirmed:** index (150.5 KB gz) + Contact (42.4, lazy) + logoScene (144.4, lazy, preloader-only). GSAP plugins per-section: ScrollTrigger only where used; Flip/Draggable/Inertia/DrawSVG **not imported anywhere** (carousel = CSS transforms; conveyor = fromTo).
+- **Three.js disposal verified** (full dispose after intro; chunk only fetched when intro eligible; 2.5 s timeout fallback intact).
+- **Music-toggle probe:** HEAD → ranged GET (`bytes=0-0`) so a missing file shows as a cancelled 1-byte request instead of an `ERR_ABORTED` console entry.
+- Final: initial JS **150.5 KB gz** · CSS 7.7 · Contact 42.4 (lazy) · three 144.4 (lazy) · certs 178 KB + avatar 111 KB + fonts ~156 KB raw · **0 third-party requests**.
+
+### Accessibility
+- **axe-core: 0 violations** — full page (dark) and Contact (white theme). Fixed:
+  - Duplicate `<nav>` landmark (hero social rail) → `role="group"` + aria-label.
+  - Spurious `h3`s (About skill-group labels, "Beyond code", Certificates sr-only heading) → `<p aria-hidden>` + `aria-label` on lists. Heading order now strictly h1 → h2 → h3.
+- **Pre-reveal opacity** 0 → **0.45** (About chips, Contact elements, Journey cards): content never fully invisible before its trigger fires; About un-lit words 0.2 → 0.45 (≈4.6:1, AA).
+- **Keyboard:** full Tab pass — skip link → nav → hero CTAs/socials → Journey inert "Know more" (`aria-disabled`, focusable, tooltip) → carousel tabs/arrows (clones + off-screen slides `inert`) → inert Know-more → music toggle → scroll-to-top → form. Visible focus everywhere, no traps.
+- **Contrast (computed):** body 14.9:1 · muted 7.4:1 · Core blue badge 9.1:1 · Tech amber 11.3:1 · Analytical green 8.6:1 (all AA) · white theme 14.8:1 / 5.9:1 · floating controls readable on both themes.
+- **Reduced motion (verified in a `reducedMotion: reduce` context):** preloader → CSS fallback, hero static, About no scrub, Journey static/lit, carousel no autoplay, conveyor static grid, Contact stays dark, music bars static.
+- Landmarks/semantics: one h1, header/nav/main/footer present, Certificates sr-only list + carousel `aria-live` + form `aria-live` intact; decorative imagery `aria-hidden`/empty alt; meaningful alt on avatar/wordmark/cert images.
+
+### Launch readiness
+**Launch-ready pending owner content:** music track file (`/audio/track.mp3`), `resume.pdf` in public/, certificate images for RAG Chatbot + MATLAB (placeholders), OptiMilk real cover, real contact-form backend (stub), certificate credential URLs. Everything else shipped.
 - **Fixed (post-Phase 9, commit `018a9b4`):** the Vercel build failed with `EBADPLATFORM` on `@img/sharp-win32-x64` — that Windows-only binary had been added as a *direct* devDependency during the avatar recompression fix-pass (sharp itself was also a devDependency, used only by the one-off `scripts/recompress-avatar.mjs`, never by the app or the Vite build). Both were removed and the lockfile regenerated from scratch, so npm now resolves platform binaries per-OS at install time. Deploy should now pass on Linux.
 - **Removed (v3.3):** the Footer visit/like counters and the Supabase-wiring open question — counters are no longer part of the product.

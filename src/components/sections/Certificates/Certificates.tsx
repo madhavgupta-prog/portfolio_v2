@@ -80,7 +80,6 @@ export function Certificates() {
 
       {/* Screen-reader content (announced once, static order). */}
       <div className="sr-only">
-        <h3>Certificates</h3>
         <ul>
           {CERTIFICATES.map((c) => (
             <li key={c.id}>

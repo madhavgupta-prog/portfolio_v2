@@ -200,8 +200,11 @@ export function Hero() {
         />
       </div>
 
-      {/* Social icon rail (desktop, left edge, vertically centred) */}
-      <nav
+      {/* Social icon rail (desktop, left edge, vertically centred).
+          role="list"-less plain group: a second <nav> here would create a
+          duplicate navigation landmark (axe landmark-unique). */}
+      <div
+        role="group"
         aria-label="Social links"
         className="absolute left-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-5 md:flex"
       >
@@ -227,7 +230,7 @@ export function Hero() {
           </a>
         ))}
         <span aria-hidden className="mt-1 h-10 w-px bg-line" />
-      </nav>
+      </div>
 
       {/* ---- Stage: wordmark behind, avatar overlapping, roles flanking ---- */}
       <div

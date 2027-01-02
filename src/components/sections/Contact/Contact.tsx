@@ -105,7 +105,7 @@ export function Contact() {
     () => {
       if (reducedMotion) return
       const els = gsap.utils.toArray<HTMLElement>('[data-contact-el]', rootRef.current)
-      gsap.set(els, { y: 24, opacity: 0, clipPath: 'inset(0 0 100% 0)' })
+      gsap.set(els, { y: 24, opacity: 0.45, clipPath: 'inset(0 0 100% 0)' })
       ScrollTrigger.batch(els, {
         start: 'top 88%',
         once: true,

@@ -29,21 +29,21 @@ export const CERTIFICATES: Certificate[] = [
     title: 'Three-Tier Application Deployment with GitHub Actions',
     issuer: 'Train With Shubham',
     date: 'May 2026',
-    imageSrc: '/certificates/Github_Actions.png',
+    imageSrc: '/certificates/Github_Actions.webp',
   },
   {
     id: 'design-thon',
     title: 'Certificate of Participation, Frontend Design\u2019thon',
     issuer: 'LetsUpgrade',
     date: 'Jul 2025',
-    imageSrc: '/certificates/Design_thon.png',
+    imageSrc: '/certificates/Design_thon.webp',
   },
   {
     id: 'git-github',
     title: 'Git & GitHub Bootcamp',
     issuer: 'LetsUpgrade × NSDC × ITM Edutech',
     date: 'Jun 2025',
-    imageSrc: '/certificates/Git.png',
+    imageSrc: '/certificates/Git.webp',
   },
   {
     id: 'build-rag-chatbot',
@@ -64,6 +64,6 @@ export const CERTIFICATES: Certificate[] = [
     title: 'SQL',
     issuer: 'TBD',
     date: 'TBD',
-    imageSrc: '/certificates/SQL_Hackerank.png',
+    imageSrc: '/certificates/SQL_Hackerank.webp',
   },
 ]
